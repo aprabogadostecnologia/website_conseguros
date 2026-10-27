@@ -77,7 +77,7 @@ export default function QuestionsAndContactSection({ onSaveConsultation }: Quest
   };
 
   return (
-    <section className="py-14 md:py-16 px-8 md:px-16 bg-slate-50 relative overflow-hidden" id="contacto">
+    <section className="py-14 md:py-16 px-8 md:px-16 bg-slate-50 relative overflow-hidden">
       {/* Elegante Divisor Curvo Superior (Transición orgánica desde ProcessSection blanco) */}
       <div className="absolute top-0 left-0 w-full overflow-hidden leading-[0] select-none pointer-events-none transform rotate-180 z-20">
         <svg className="relative block w-[calc(100%+1.3px)] h-[40px] md:h-[64px]" viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">

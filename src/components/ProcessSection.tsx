@@ -93,7 +93,7 @@ export default function ProcessSection() {
   const activeStep = steps.find((s) => s.id === activeStepId);
 
   return (
-    <section className="py-12 md:py-14 px-8 md:px-16 bg-surface relative overflow-hidden" id="proceso">
+    <section className="py-12 md:py-14 px-8 md:px-16 bg-surface relative overflow-hidden">
       <style>{`
         @keyframes routeFlow {
           from {

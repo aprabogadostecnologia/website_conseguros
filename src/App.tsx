@@ -1,26 +1,69 @@
-import { useState, useEffect, FormEvent } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Mail, CheckCircle2, Instagram, Linkedin, Facebook, MessageSquare, ShieldCheck, Heart, Sparkles, Send, Shield, Building2, Scale, ShieldAlert, Car, Stethoscope, ChevronRight, ChevronLeft, HeartPulse, Bike } from "lucide-react";
 
 import { ConsultationRequest } from "./types";
 import Navbar from "./components/Navbar";
-import WizardModal from "./components/WizardModal";
-import EstimatorCalculator from "./components/EstimatorCalculator";
-import ProcessSection from "./components/ProcessSection";
-import SavedQueries from "./components/SavedQueries";
-import QuestionsAndContactSection from "./components/QuestionsAndContactSection";
-import SiniestroModal from "./components/SiniestroModal";
-import ServiceDetailsModal, { ServiceDetail } from "./components/ServiceDetailsModal";
-import HeroWebGLBackground from "./components/HeroWebGLBackground";
-import NosotrosParallaxGallery from "./components/NosotrosParallaxGallery";
-import TrajectoryStats from "./components/TrajectoryStats";
+import type { ServiceDetail } from "./components/ServiceDetailsModal";
 
-// Import new modular Hero slider components
-import HeroSlideWelcome from "./components/HeroSlideWelcome";
-import HeroSlideVehicles from "./components/HeroSlideVehicles";
-import HeroSlideBusiness from "./components/HeroSlideBusiness";
-import HeroSlideHealth from "./components/HeroSlideHealth";
-import HeroSlideARL from "./components/HeroSlideARL";
+const WizardModal = lazy(() => import("./components/WizardModal"));
+const EstimatorCalculator = lazy(() => import("./components/EstimatorCalculator"));
+const ProcessSection = lazy(() => import("./components/ProcessSection"));
+const QuestionsAndContactSection = lazy(() => import("./components/QuestionsAndContactSection"));
+const SiniestroModal = lazy(() => import("./components/SiniestroModal"));
+const ServiceDetailsModal = lazy(() => import("./components/ServiceDetailsModal"));
+const HeroWebGLBackground = lazy(() => import("./components/HeroWebGLBackground"));
+const NosotrosParallaxGallery = lazy(() => import("./components/NosotrosParallaxGallery"));
+const TrajectoryStats = lazy(() => import("./components/TrajectoryStats"));
+const HeroSlideWelcome = lazy(() => import("./components/HeroSlideWelcome"));
+const HeroSlideVehicles = lazy(() => import("./components/HeroSlideVehicles"));
+const HeroSlideBusiness = lazy(() => import("./components/HeroSlideBusiness"));
+const HeroSlideHealth = lazy(() => import("./components/HeroSlideHealth"));
+const HeroSlideARL = lazy(() => import("./components/HeroSlideARL"));
+
+function DeferredContent({
+  children,
+  fallbackClassName,
+  id,
+}: {
+  children: ReactNode;
+  fallbackClassName: string;
+  id?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  const fallback = <div className={fallbackClassName} aria-hidden="true" />;
+
+  return (
+    <div id={id} ref={containerRef}>
+      {isNearViewport ? (
+        <Suspense fallback={fallback}>{children}</Suspense>
+      ) : (
+        fallback
+      )}
+    </div>
+  );
+}
 
 const SERVICES_DATA: ServiceDetail[] = [
   {
@@ -330,7 +373,9 @@ export default function App() {
       <main className={`relative bg-white ${currentHeroSlide === 0 ? "overflow-visible" : "overflow-visible px-4 sm:px-8 md:px-16 min-h-[max(620px,min(calc(100vh-64px),820px))] md:min-h-[max(620px,min(calc(100vh-80px),820px))] flex flex-col justify-between pt-4 pb-20 md:pb-24"}`}>
         {/* Kinetic WebGL background backdrop */}
         {currentHeroSlide !== 0 && (
-          <HeroWebGLBackground activeSlide={currentHeroSlide} />
+          <Suspense fallback={null}>
+            <HeroWebGLBackground activeSlide={currentHeroSlide} />
+          </Suspense>
         )}
 
         {/* Ambient overlay wrapper with dark gradient mask */}
@@ -349,10 +394,12 @@ export default function App() {
                 transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
                 className="w-full"
               >
-                <HeroSlideWelcome
-                  onSelectSlide={(index) => setCurrentHeroSlide(index)}
-                  onScrollToContact={handleScrollToContact}
-                />
+                <Suspense fallback={<div className="min-h-[36rem]" aria-hidden="true" />}>
+                  <HeroSlideWelcome
+                    onSelectSlide={(index) => setCurrentHeroSlide(index)}
+                    onScrollToContact={handleScrollToContact}
+                  />
+                </Suspense>
               </motion.div>
             )}
 
@@ -365,10 +412,12 @@ export default function App() {
                 transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
                 className="w-full"
               >
-                <HeroSlideVehicles
-                  onBack={() => setCurrentHeroSlide(0)}
-                  onSaveRequest={handleSaveRequest}
-                />
+                <Suspense fallback={<div className="min-h-[30rem]" aria-hidden="true" />}>
+                  <HeroSlideVehicles
+                    onBack={() => setCurrentHeroSlide(0)}
+                    onSaveRequest={handleSaveRequest}
+                  />
+                </Suspense>
               </motion.div>
             )}
 
@@ -381,10 +430,12 @@ export default function App() {
                 transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
                 className="w-full"
               >
-                <HeroSlideBusiness
-                  onBack={() => setCurrentHeroSlide(0)}
-                  onSaveRequest={handleSaveRequest}
-                />
+                <Suspense fallback={<div className="min-h-[30rem]" aria-hidden="true" />}>
+                  <HeroSlideBusiness
+                    onBack={() => setCurrentHeroSlide(0)}
+                    onSaveRequest={handleSaveRequest}
+                  />
+                </Suspense>
               </motion.div>
             )}
 
@@ -397,10 +448,12 @@ export default function App() {
                 transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
                 className="w-full"
               >
-                <HeroSlideHealth
-                  onBack={() => setCurrentHeroSlide(0)}
-                  onSaveRequest={handleSaveRequest}
-                />
+                <Suspense fallback={<div className="min-h-[30rem]" aria-hidden="true" />}>
+                  <HeroSlideHealth
+                    onBack={() => setCurrentHeroSlide(0)}
+                    onSaveRequest={handleSaveRequest}
+                  />
+                </Suspense>
               </motion.div>
             )}
 
@@ -413,10 +466,12 @@ export default function App() {
                 transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
                 className="w-full"
               >
-                <HeroSlideARL
-                  onBack={() => setCurrentHeroSlide(0)}
-                  onSaveRequest={handleSaveRequest}
-                />
+                <Suspense fallback={<div className="min-h-[30rem]" aria-hidden="true" />}>
+                  <HeroSlideARL
+                    onBack={() => setCurrentHeroSlide(0)}
+                    onSaveRequest={handleSaveRequest}
+                  />
+                </Suspense>
               </motion.div>
             )}
           </AnimatePresence>
@@ -537,7 +592,9 @@ export default function App() {
             {/* Right Side Illustration: 3D rotating value cube (6 faces / 6 photos) */}
             <div className="flex justify-center items-center">
               <div className="relative flex justify-center">
-                <NosotrosParallaxGallery />
+                <DeferredContent fallbackClassName="min-h-[24rem]">
+                  <NosotrosParallaxGallery />
+                </DeferredContent>
               </div>
             </div>
 
@@ -546,7 +603,9 @@ export default function App() {
       </section>
 
       {/* 4.4 "Nuestra Trayectoria en Cifras" — standalone stats band with scroll count-up */}
-      <TrajectoryStats />
+      <DeferredContent fallbackClassName="min-h-44">
+        <TrajectoryStats />
+      </DeferredContent>
 
       {/* 4.5 "Nuestros Servicios de Cobertura" Section */}
       <section className="py-12 md:py-14 lg:py-16 px-8 md:px-16 bg-white" id="nuestros-servicios">
@@ -699,16 +758,22 @@ export default function App() {
           </div>
 
           {/* Interactive Calculator Block */}
-          <EstimatorCalculator onSaveConsultation={handleSaveRequest} />
+          <DeferredContent fallbackClassName="min-h-[30rem]">
+            <EstimatorCalculator onSaveConsultation={handleSaveRequest} />
+          </DeferredContent>
 
         </div>
       </section>
 
       {/* 6. "Proceso" section containing Steps and Modal Details drawer */}
-      <ProcessSection />
+      <DeferredContent id="proceso" fallbackClassName="min-h-[32rem]">
+        <ProcessSection />
+      </DeferredContent>
 
       {/* 7 & 8. Unified FAQ & Contact section */}
-      <QuestionsAndContactSection onSaveConsultation={handleSaveRequest} />
+      <DeferredContent id="contacto" fallbackClassName="min-h-[48rem]">
+        <QuestionsAndContactSection onSaveConsultation={handleSaveRequest} />
+      </DeferredContent>
 
       {/* 9. Branded Footer */}
       <footer className="bg-brand-blue py-12 px-8 md:px-16 text-white border-t border-[#1b25cd]">
@@ -821,33 +886,39 @@ export default function App() {
       {/* 11. Multi-Step Advisor Wizard dialog */}
       <AnimatePresence>
         {isWizardOpen && (
-          <WizardModal
-            isOpen={isWizardOpen}
-            onClose={() => setIsWizardOpen(false)}
-            onSaveConsultation={handleSaveRequest}
-          />
+          <Suspense fallback={null}>
+            <WizardModal
+              isOpen={isWizardOpen}
+              onClose={() => setIsWizardOpen(false)}
+              onSaveConsultation={handleSaveRequest}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
       {/* 12. Claims / Incidents Emergency Center Modal */}
       <AnimatePresence>
         {isSiniestroOpen && (
-          <SiniestroModal
-            isOpen={isSiniestroOpen}
-            onClose={() => setIsSiniestroOpen(false)}
-          />
+          <Suspense fallback={null}>
+            <SiniestroModal
+              isOpen={isSiniestroOpen}
+              onClose={() => setIsSiniestroOpen(false)}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
       {/* 13. Service Details Modal */}
       <AnimatePresence>
         {selectedService && (
-          <ServiceDetailsModal
-            isOpen={!!selectedService}
-            onClose={() => setSelectedService(null)}
-            service={selectedService}
-            onSaveConsultation={handleSaveRequest}
-          />
+          <Suspense fallback={null}>
+            <ServiceDetailsModal
+              isOpen={!!selectedService}
+              onClose={() => setSelectedService(null)}
+              service={selectedService}
+              onSaveConsultation={handleSaveRequest}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
