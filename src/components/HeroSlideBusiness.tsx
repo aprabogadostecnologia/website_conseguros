@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { Sparkles, AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
 import { ConsultationRequest } from "../types";
-import { SHOW_EMAIL_FIELDS, WHATSAPP_NUMBER } from "../constants";
+import { SHOW_EMAIL_FIELDS, buildWhatsAppUrl } from "../constants";
 
 const WHATSAPP_MESSAGE = "Hola Conseguros, quiero cotizar un seguro empresarial para mi negocio. ¿Me pueden ayudar?";
 
@@ -16,9 +16,8 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
   const [businessSector, setBusinessSector] = useState("comercio");
   const [businessEmail, setBusinessEmail] = useState("");
   const [businessPoliza, setBusinessPoliza] = useState("");
-  const [businessPhone, setBusinessPhone] = useState("");
   const [warning, setWarning] = useState<string | null>(null);
-  const [result, setResult] = useState<boolean>(false);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +30,7 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
       return;
     }
     if (!businessPoliza.trim()) {
-      setWarning("Por favor ingresa el número de póliza.");
+      setWarning("Por favor cuéntanos qué póliza deseas cotizar.");
       return;
     }
 
@@ -45,6 +44,14 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
       construccion: "Construcción / Obra Civil",
     };
 
+    const url = buildWhatsAppUrl(
+      `Hola Conseguros, quiero cotizar un seguro empresarial.\n\n` +
+      `• Empresa / NIT: ${businessName.trim()}\n` +
+      `• Sector: ${sectorLabels[businessSector]}\n` +
+      `• Póliza de interés: ${businessPoliza.trim()}` +
+      (SHOW_EMAIL_FIELDS && businessEmail.trim() ? `\n• Correo: ${businessEmail.trim()}` : "")
+    );
+
     const newReq: ConsultationRequest = {
       id: generatedId,
       email: businessEmail,
@@ -54,11 +61,12 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
       status: "pending",
       riskCategory: "Seguro Empresarial / PYME",
       companySize: sectorLabels[businessSector] || "N/A",
-      notes: `Empresa: ${businessName}. Sector: ${sectorLabels[businessSector]}. poliza: ${businessPoliza}. Solicitud de póliza integral multirriesgo comercial.`
+      notes: `Empresa: ${businessName}. Sector: ${sectorLabels[businessSector]}. Póliza de interés: ${businessPoliza}. Enviado por WhatsApp.`
     };
 
     onSaveRequest(newReq);
-    setResult(true);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setWhatsappUrl(url);
   };
 
   return (
@@ -95,7 +103,7 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
         </div>
 
         <a
-          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+          href={buildWhatsAppUrl(WHATSAPP_MESSAGE)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-blue-300 hover:text-white bg-blue-500/10 hover:bg-blue-500/20 border border-blue-400/30 hover:border-blue-400/60 px-4 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all"
@@ -113,15 +121,15 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
         >
           <div className="absolute -right-12 -top-12 w-32 h-32 rounded-full bg-gradient-to-tr from-blue-500/10 to-transparent blur-2xl opacity-60 pointer-events-none" />
 
-          {!result ? (
+          {!whatsappUrl ? (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="border-b border-white/5 pb-3">
                 <h4 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-4.5 h-4.5 text-blue-400 animate-pulse" />
-                  Estructuración Técnica de Póliza
+                  <MessageCircle className="w-4.5 h-4.5 text-blue-400" />
+                  Solicita tu cotización personalizada
                 </h4>
                 <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wider">
-                  PYMES & CORPORATIVOS DE COLOMBIA
+                  Un asesor te responde por WhatsApp
                 </p>
               </div>
 
@@ -170,28 +178,18 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
                     className="w-full bg-slate-950/50 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
                   />
                 </div>
-              ) : (
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full bg-emerald-600/90 hover:bg-emerald-600 text-white py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/10"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Prefiero escribir por WhatsApp</span>
-                </a>
-              )}
+              ) : null}
 
               {/* poliza*/}
               <div>
                 <label className="block text-[11px] text-slate-400 font-black uppercase tracking-wide mb-1.5">
-                  Que poliza deseas cotizar?
+                  ¿Qué póliza deseas cotizar?
                 </label>
                 <input
                   type="text"
                   value={businessPoliza}
                   onChange={(e) => setBusinessPoliza(e.target.value)}
-                  placeholder="Ej: poliza de resonpasibilidad civil"
+                  placeholder="Ej: Responsabilidad civil, multirriesgo, cumplimiento…"
                   className="w-full bg-slate-950/50 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
                 />
               </div>
@@ -205,9 +203,10 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
 
               <button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl text-xs font-black transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-blue-500/25 cursor-pointer uppercase tracking-wider"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl text-xs font-black transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-blue-500/25 cursor-pointer uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                Solicitar Cotización Corporativa
+                <MessageCircle className="w-4 h-4" />
+                Solicitar Cotización por WhatsApp
               </button>
             </form>
           ) : (
@@ -221,46 +220,51 @@ export default function HeroSlideBusiness({ onBack, onSaveRequest }: HeroSlideBu
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <h4 className="text-lg font-black text-white uppercase tracking-wide">
-                  ¡Radicado Exitoso!
+                  ¡Ya casi está!
                 </h4>
-                <p className="text-[11px] text-slate-400 uppercase tracking-widest mt-1">
-                  Estudio de Riesgo Prioritario Iniciado
+                <p className="text-xs text-slate-300 mt-2 max-w-sm mx-auto">
+                  Abrimos WhatsApp con los datos de tu empresa. Solo envía el mensaje y un asesor te acompañará con la cotización.
                 </p>
               </div>
 
               <div className="bg-slate-950/60 p-5 rounded-xl border border-white/5 space-y-3 text-xs text-slate-300">
-                <p className="font-bold text-white uppercase text-[10px] text-blue-400 tracking-wider">
-                  Siguientes Pasos del Proceso:
+                <p className="font-bold uppercase text-[10px] text-blue-400 tracking-wider">
+                  Siguientes pasos:
                 </p>
                 <div className="space-y-2 text-left">
                   <p>
-                    <strong className="text-white">1. Asignación técnica:</strong> Un ingeniero especialista en riesgos comerciales evaluará el NIT o dirección de tu empresa.
+                    <strong className="text-white">1. Análisis del riesgo:</strong> Revisamos la actividad de tu empresa y la póliza que necesitas.
                   </p>
                   <p>
-                    <strong className="text-white">2. Comparativo multimarca:</strong> Licitaremos tu póliza ante SURA, Allianz, Seguros Bolívar y AXA Colpatria.
+                    <strong className="text-white">2. Comparativo multimarca:</strong> Cotizamos tu póliza con varias aseguradoras aliadas.
                   </p>
                   <p>
-                    <strong className="text-white">3. Presentación formal:</strong> {SHOW_EMAIL_FIELDS
-                      ? <>Enviaremos al correo <strong className="text-white">{businessEmail}</strong> el comparativo técnico-médico detallado de deducibles y coberturas.</>
-                      : "Te compartiremos por WhatsApp el comparativo técnico-médico detallado de deducibles y coberturas."}
+                    <strong className="text-white">3. Propuesta:</strong> Te compartimos las opciones de coberturas y deducibles para que elijas.
                   </p>
                 </div>
               </div>
 
-              <div className="p-3 bg-blue-500/5 rounded-xl border border-blue-500/10 text-xs text-blue-300 text-left font-semibold">
-                🛡️ Nos pondremos en contacto vía telefónica al <strong className="text-white">{businessPhone}</strong> para refinar la información de inventarios y activos si es necesario.
-              </div>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 uppercase tracking-wider"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Abrir WhatsApp de nuevo
+              </a>
 
-              <div className="grid grid-cols-2 gap-2 pt-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    setResult(false);
+                    setWhatsappUrl(null);
                     setBusinessName("");
+                    setBusinessPoliza("");
                   }}
                   className="py-2.5 px-4 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold border border-white/10 transition-all cursor-pointer"
                 >
-                  Nueva Cotización
+                  Nueva Solicitud
                 </button>
                 <button
                   type="button"

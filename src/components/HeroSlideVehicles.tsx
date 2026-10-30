@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { Car, Bike, Sparkles, AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
+import { Car, Bike, AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
 import { ConsultationRequest } from "../types";
+import { buildWhatsAppUrl } from "../constants";
 
-const WHATSAPP_NUMBER = "573057883941";
 const WHATSAPP_MESSAGE = "Hola Conseguros, quiero cotizar un seguro para mi carro o moto. ¿Me pueden ayudar?";
 
 interface HeroSlideVehiclesProps {
@@ -14,15 +14,9 @@ interface HeroSlideVehiclesProps {
 export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVehiclesProps) {
   const [vehicleType, setVehicleType] = useState<"carro" | "moto">("carro");
   const [vehicleInfo, setVehicleInfo] = useState("");
-  const [vehiclePhone, setVehiclePhone] = useState("");
   const [vehiclePlan, setVehiclePlan] = useState("premium");
   const [warning, setWarning] = useState<string | null>(null);
-  const [result, setResult] = useState<{
-    id: string;
-    estimatedValue: string;
-    planName: string;
-    brandSummary: string;
-  } | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,48 +24,33 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
       setWarning("Por favor ingresa la placa, marca o modelo de tu vehículo.");
       return;
     }
-    if (!vehiclePhone.trim() || vehiclePhone.length < 7) {
-      setWarning("Por favor ingresa un número de celular válido para la asesoría.");
-      return;
-    }
 
     setWarning(null);
 
-    // Compute mock realistic Fasecolda-based premium estimates
-    let baseValue = vehicleType === "carro" ? 145000 : 72000;
-    if (vehiclePlan === "premium") {
-      baseValue = Math.round(baseValue * 1.35);
-    }
-    const formattedVal = new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      maximumFractionDigits: 0,
-    }).format(baseValue);
+    const vehicleLabel = vehicleType === "carro" ? "Carro" : "Moto";
+    const planLabel = vehiclePlan === "premium" ? "Todo Riesgo" : "Responsabilidad Civil (RCE)";
 
-    const generatedId = "COT-" + Math.floor(100000 + Math.random() * 900000);
-    const planLabel = vehiclePlan === "premium" ? "Todo Riesgo Premium" : "Básico Responsabilidad Civil (RCE)";
+    const url = buildWhatsAppUrl(
+      `Hola Conseguros, quiero cotizar un seguro para mi vehículo.\n\n` +
+      `• Tipo: ${vehicleLabel}\n` +
+      `• Vehículo: ${vehicleInfo.trim()}\n` +
+      `• Cobertura de interés: ${planLabel}`
+    );
 
-    // Save request
-    const newReq: ConsultationRequest = {
-      id: generatedId,
-      email: `${vehiclePhone}@conseguros-sms.com`,
+    onSaveRequest({
+      id: "COT-" + Math.floor(100000 + Math.random() * 900000),
+      email: "",
       timestamp: new Date().toLocaleDateString("es-CO", {
         year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
       }),
       status: "pending",
-      riskCategory: `Vehículos (${vehicleType === "carro" ? "Carro" : "Moto"})`,
+      riskCategory: `Vehículos (${vehicleLabel})`,
       companySize: "Individual / Póliza Privada",
-      notes: `Vehículo: ${vehicleInfo}. Plan solicitado: ${planLabel}. Celular: ${vehiclePhone}. Estimación de prima mensual: ${formattedVal}.`
-    };
-
-    onSaveRequest(newReq);
-
-    setResult({
-      id: generatedId,
-      estimatedValue: formattedVal,
-      planName: planLabel,
-      brandSummary: vehicleType === "carro" ? "SURA, Allianz y Mapfre" : "SURA y Seguros Bolívar",
+      notes: `Vehículo: ${vehicleInfo}. Cobertura de interés: ${planLabel}. Enviado por WhatsApp.`
     });
+
+    window.open(url, "_blank", "noopener,noreferrer");
+    setWhatsappUrl(url);
   };
 
   return (
@@ -79,7 +58,7 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
       {/* Left Column: Key info list */}
       <div className="w-full lg:w-[40%]">
         <span className="text-emerald-400 font-extrabold text-sm xl:text-base tracking-[0.25em] uppercase block mb-3">
-          COTIZACIÓN EXPRÉS DE VEHÍCULOS
+          SEGUROS DE VEHÍCULOS
         </span>
 
         <h2 className="text-3xl md:text-4xl xl:text-5xl text-white font-semibold mb-4 leading-tight">
@@ -108,7 +87,7 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
         </div>
 
         <a
-          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+          href={buildWhatsAppUrl(WHATSAPP_MESSAGE)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-emerald-300 hover:text-white bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/30 hover:border-emerald-400/60 px-4 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all"
@@ -118,7 +97,7 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
         </a>
       </div>
 
-      {/* Right Column: Dynamic Quote Form Panel */}
+      {/* Right Column: Quote request form → WhatsApp */}
       <div className="w-full lg:w-[56%]">
         <motion.div
           layout
@@ -126,15 +105,15 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
         >
           <div className="absolute -right-12 -top-12 w-32 h-32 rounded-full bg-gradient-to-tr from-emerald-500/10 to-transparent blur-2xl opacity-60 pointer-events-none" />
 
-          {!result ? (
+          {!whatsappUrl ? (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="border-b border-white/5 pb-3">
                 <h4 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-4.5 h-4.5 text-emerald-400 animate-pulse" />
-                  Calculador Express de Primas
+                  <MessageCircle className="w-4.5 h-4.5 text-emerald-400" />
+                  Solicita tu cotización personalizada
                 </h4>
                 <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wider">
-                  Tarifas 2026 actualizadas - Fasecolda
+                  Un asesor te responde por WhatsApp
                 </p>
               </div>
 
@@ -188,30 +167,16 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
               {/* Plan Choice */}
               <div>
                 <label className="block text-[11px] text-slate-400 font-black uppercase tracking-wide mb-1.5">
-                  Plan de Cobertura Deseado
+                  Cobertura de Interés
                 </label>
                 <select
                   value={vehiclePlan}
                   onChange={(e) => setVehiclePlan(e.target.value)}
                   className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-400"
                 >
-                  <option value="premium">Póliza Todo Riesgo Integral (Recomendado) 🛡️</option>
+                  <option value="premium">Póliza Todo Riesgo 🛡️</option>
                   <option value="standard">Responsabilidad Civil Extracontractual (RCE) ⚖️</option>
                 </select>
-              </div>
-
-              {/* Phone Input */}
-              <div>
-                <label className="block text-[11px] text-slate-400 font-black uppercase tracking-wide mb-1.5">
-                  Número de Celular para Validación SMS
-                </label>
-                <input
-                  type="tel"
-                  value={vehiclePhone}
-                  onChange={(e) => setVehiclePhone(e.target.value)}
-                  placeholder="Ej: 3123456789"
-                  className="w-full bg-slate-950/50 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
-                />
               </div>
 
               {warning && (
@@ -223,9 +188,10 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
 
               <button
                 type="submit"
-                className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3.5 rounded-xl text-xs font-black transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-emerald-500/25 cursor-pointer uppercase tracking-wider"
+                className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3.5 rounded-xl text-xs font-black transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-emerald-500/25 cursor-pointer uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                Cotizar mi {vehicleType === "carro" ? "Carro" : "Moto"} Ahora
+                <MessageCircle className="w-4 h-4" />
+                Cotizar mi {vehicleType === "carro" ? "Carro" : "Moto"} por WhatsApp
               </button>
             </form>
           ) : (
@@ -239,52 +205,33 @@ export default function HeroSlideVehicles({ onBack, onSaveRequest }: HeroSlideVe
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <h4 className="text-lg font-black text-white uppercase tracking-wide">
-                  ¡Estimado Generado!
+                  ¡Ya casi está!
                 </h4>
-                <p className="text-[11px] text-slate-400 uppercase tracking-widest mt-1">
-                  Código de radicado: {result.id}
+                <p className="text-xs text-slate-300 mt-2 max-w-sm mx-auto">
+                  Abrimos WhatsApp con los datos de tu vehículo. Solo envía el mensaje y un asesor te compartirá tu cotización.
                 </p>
               </div>
 
-              <div className="bg-slate-950/60 p-4 rounded-xl border border-white/5 space-y-3">
-                <div className="flex justify-between items-center border-b border-white/5 pb-2.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Plan Estimado</span>
-                  <span className="text-[10px] font-black text-emerald-300 uppercase bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/15">
-                    {result.planName}
-                  </span>
-                </div>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 uppercase tracking-wider"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Abrir WhatsApp de nuevo
+              </a>
 
-                <div className="text-left">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block mb-1">
-                    Prima Mensual Estimada
-                  </span>
-                  <span className="text-2xl font-black text-white block">
-                    {result.estimatedValue}
-                    <span className="text-xs text-slate-400 font-medium ml-1">/ mes</span>
-                  </span>
-                </div>
-
-                <p className="text-[10px] text-slate-400 leading-normal border-t border-white/5 pt-2.5">
-                  Calculado basándose en las bases de datos de Fasecolda para el vehículo. Las mejores ofertas asociadas son de <strong className="text-white font-extrabold">{result.brandSummary}</strong>.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <div className="p-3 bg-emerald-500/5 rounded-xl border border-emerald-500/10 text-xs text-emerald-300 text-left font-semibold">
-                  🛡️ Un asesor especializado de Conseguros te llamará en los próximos 10 minutos al número <strong className="text-white">{vehiclePhone}</strong> para formalizar el descuento y emitir tu póliza oficial.
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    setResult(null);
+                    setWhatsappUrl(null);
                     setVehicleInfo("");
                   }}
                   className="py-2.5 px-4 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold border border-white/10 transition-all cursor-pointer"
                 >
-                  Volver a Cotizar
+                  Nueva Solicitud
                 </button>
                 <button
                   type="button"

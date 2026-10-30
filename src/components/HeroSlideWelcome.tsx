@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import { Car, Building2, HeartPulse, ShieldCheck, ArrowRight, TrendingUp, Zap, MessageCircle } from "lucide-react";
+import { buildWhatsAppUrl } from "../constants";
 
 interface HeroSlideWelcomeProps {
   onSelectSlide: (index: number) => void;
@@ -228,7 +229,7 @@ export default function HeroSlideWelcome({ onSelectSlide, onScrollToContact }: H
             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
           >
             <a
-              href="https://wa.me/573210000000?text=Hola%20Conseguros%2C%20quiero%20cotizar%20un%20seguro"
+              href={buildWhatsAppUrl("Hola Conseguros, quiero cotizar un seguro")}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full bg-white border border-emerald-200 hover:border-emerald-300 text-emerald-700 px-5 py-4 rounded-2xl shadow-lg shadow-emerald-500/10 flex items-center gap-3 transition-all hover:scale-[1.03] active:scale-[0.98]"
