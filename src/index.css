@@ -317,60 +317,6 @@
 }
 
 /* ----------------------------------------------
-  "¿Quiénes somos?" interactive parallax photo gallery (6 photos).
-  Each photo sits at a different "depth": moving the mouse over the
-  scene shifts each one at a speed proportional to its depth (handled
-  in JS via refs). At rest / on touch devices, a gentle idle float
-  keeps the scene alive.
-* ---------------------------------------------- */
-.nosotros-parallax-scene {
-  position: relative;
-  width: var(--gallery-size, 300px);
-  height: var(--gallery-size, 300px);
-}
-
-.nosotros-parallax-item {
-  position: absolute;
-  animation: nosotros-parallax-float 6s ease-in-out infinite;
-}
-
-.nosotros-parallax-item-inner {
-  width: 100%;
-  height: 100%;
-  border-radius: 1.25rem;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 20px 40px rgba(15, 23, 64, 0.18);
-  background: #f8f9fa;
-  transition: transform 120ms ease-out;
-  will-change: transform;
-}
-
-.nosotros-parallax-item-inner img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-@keyframes nosotros-parallax-float {
-  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
-  50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
-}
-
-@media (min-width: 640px) {
-  .nosotros-parallax-scene { --gallery-size: 380px; }
-}
-
-@media (min-width: 768px) {
-  .nosotros-parallax-scene { --gallery-size: 460px; }
-}
-
-@media (min-width: 1024px) {
-  .nosotros-parallax-scene { --gallery-size: 540px; }
-}
-
-/* ----------------------------------------------
   "Procedimiento" step cards: on hover, each card tints itself with its
   own --accent color (set inline per card from data), instead of a single
   generic hover color shared by all 5.

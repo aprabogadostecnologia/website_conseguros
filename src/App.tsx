@@ -5,6 +5,7 @@ import { Mail, CheckCircle2, Instagram, Linkedin, Facebook, MessageSquare, Shiel
 
 import { ConsultationRequest } from "./types";
 import Navbar from "./components/Navbar";
+import NosotrosSection from "./components/NosotrosSection";
 import type { ServiceDetail } from "./components/ServiceDetailsModal";
 
 const WizardModal = lazy(() => import("./components/WizardModal"));
@@ -14,7 +15,6 @@ const QuestionsAndContactSection = lazy(() => import("./components/QuestionsAndC
 const SiniestroModal = lazy(() => import("./components/SiniestroModal"));
 const ServiceDetailsModal = lazy(() => import("./components/ServiceDetailsModal"));
 const HeroWebGLBackground = lazy(() => import("./components/HeroWebGLBackground"));
-const NosotrosParallaxGallery = lazy(() => import("./components/NosotrosParallaxGallery"));
 const TrajectoryStats = lazy(() => import("./components/TrajectoryStats"));
 const HeroSlideWelcome = lazy(() => import("./components/HeroSlideWelcome"));
 const HeroSlideVehicles = lazy(() => import("./components/HeroSlideVehicles"));
@@ -578,47 +578,8 @@ export default function App() {
 
 
 
-      {/* 4. "Why Choose Us" section with statistical numeric metrics */}
-      <section className="px-8 md:px-16 bg-white pt-8 md:pt-10 lg:pt-12 pb-12 md:pb-14 lg:pb-16" id="nosotros">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 items-center gap-16 lg:gap-32 mb-16 md:mb-20">
-            
-            {/* Left Column Content */}
-            <div className="text-left flex flex-col justify-center">
-              <span className="text-brand-blue font-extrabold text-[11px] md:text-xs tracking-[0.25em] uppercase block mb-4">
-                ¿QUIÉNES SOMOS?
-              </span>
-              <h2 className="font-light text-gray-900 mb-10 text-5xl md:text-6xl lg:text-7xl leading-[1.05] tracking-tight lg:tracking-tighter">
-                ¿Por qué <span className="block font-extrabold text-[#0F1740] mt-1">escogernos?</span>
-              </h2>
-              <p className="text-gray-500 text-lg md:text-xl leading-relaxed font-semibold mb-10">
-                Trabajamos cada día para acompañar a las medianas empresas de Colombia en la gestión de sus seguros y servicios relacionados de forma integral.
-              </p>
-              
-              <div className="space-y-6">
-                <div className="flex items-start">
-                  <div className="w-8 h-8 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center font-black text-sm shrink-0 mr-4 mt-1 shadow-2xs">✓</div>
-                  <p className="text-sm md:text-base text-gray-600 leading-relaxed"><strong className="text-gray-800 block mb-0.5 text-base font-bold">Transparencia Total:</strong> Sin costos imprevistos u ocultos. Conoce al instante el desglose exacto de tus primas de seguros en un clic.</p>
-                </div>
-                <div className="flex items-start">
-                  <div className="w-8 h-8 bg-blue-50 text-brand-blue rounded-full flex items-center justify-center font-black text-sm shrink-0 mr-4 mt-1 shadow-2xs">✓</div>
-                  <p className="text-sm md:text-base text-gray-600 leading-relaxed"><strong className="text-gray-800 block mb-0.5 text-base font-bold">Cercanía y Acompañamiento:</strong> Olvídate de los contestadores y llamadas interminables en espera. Respuesta directa y priorizada por nuestro equipo.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Side Illustration: 3D rotating value cube (6 faces / 6 photos) */}
-            <div className="flex justify-center items-center">
-              <div className="relative flex justify-center">
-                <DeferredContent fallbackClassName="min-h-[24rem]">
-                  <NosotrosParallaxGallery />
-                </DeferredContent>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
+      {/* 4. "¿Por qué escogernos?" section */}
+      <NosotrosSection />
 
       {/* 4.4 "Nuestra Trayectoria en Cifras" — standalone stats band with scroll count-up */}
       <DeferredContent fallbackClassName="min-h-44">
