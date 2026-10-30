@@ -370,7 +370,8 @@ export default function App() {
       />
 
       {/* 2. Hero Presentation Area */}
-      <main className={`relative bg-white ${currentHeroSlide === 0 ? "overflow-visible" : "overflow-visible px-4 sm:px-8 md:px-16 min-h-[max(620px,min(calc(100vh-64px),820px))] md:min-h-[max(620px,min(calc(100vh-80px),820px))] flex flex-col justify-between pt-4 pb-20 md:pb-24"}`}>
+      {/* Pulled up by the header's height (78px / 90px) so the hero sits behind the floating navbar */}
+      <main className={`relative bg-white -mt-[78px] md:-mt-[90px] ${currentHeroSlide === 0 ? "" : "overflow-hidden px-4 sm:px-8 md:px-16 min-h-[max(700px,min(100vh,910px))] flex flex-col justify-between pt-[94px] md:pt-[106px] pb-20 md:pb-24"}`}>
         {/* Kinetic WebGL background backdrop */}
         {currentHeroSlide !== 0 && (
           <Suspense fallback={null}>

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "motion/react";
 import { Award, Users, TrendingUp } from "lucide-react";
+import { TRAJECTORY_STATS } from "../constants";
+
+const STAT_ICONS = [Award, Users, TrendingUp];
 
 interface StatProps {
   target: number;
@@ -65,9 +68,9 @@ export default function TrajectoryStats() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 divide-y divide-white/10 md:divide-y-0 md:divide-x">
-          <AnimatedStat target={35} prefix="+" label="Años de experiencia" icon={Award} delay={0} />
-          <AnimatedStat target={5000} prefix="+" label="Vidas protegidas" icon={Users} delay={150} />
-          <AnimatedStat target={84} prefix="+" label="Procesos exitosos" icon={TrendingUp} delay={300} />
+          {TRAJECTORY_STATS.map((stat, i) => (
+            <AnimatedStat key={stat.label} target={stat.value} prefix="+" label={stat.label} icon={STAT_ICONS[i]} delay={i * 150} />
+          ))}
         </div>
       </div>
     </section>
