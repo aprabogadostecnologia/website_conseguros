@@ -247,6 +247,14 @@ const slide2Specs = [
   },
 ];
 
+const HERO_TABS = [
+  { id: 1, name: "Auto y moto", icon: Car },
+  { id: 3, name: "Salud", icon: HeartPulse },
+  { id: 2, name: "Empresarial", icon: Building2 },
+  { id: 4, name: "ARL", icon: ShieldCheck },
+];
+const HERO_SLIDE_ORDER = HERO_TABS.map((tab) => tab.id);
+
 export default function App() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isSiniestroOpen, setIsSiniestroOpen] = useState(false);
@@ -287,11 +295,15 @@ export default function App() {
   const [heroHealthPhone, setHeroHealthPhone] = useState("");
   const [heroHealthResult, setHeroHealthResult] = useState<boolean>(false);
 
+  // Same order as the insurance cards on the welcome slide
   const handleHeroNext = () => {
-    setCurrentHeroSlide((prev) => (prev === 0 ? 1 : (prev === 4 ? 1 : prev + 1)));
+    setCurrentHeroSlide((prev) => HERO_SLIDE_ORDER[(HERO_SLIDE_ORDER.indexOf(prev) + 1) % HERO_SLIDE_ORDER.length]);
   };
   const handleHeroPrev = () => {
-    setCurrentHeroSlide((prev) => (prev === 0 ? 4 : (prev === 1 ? 4 : prev - 1)));
+    setCurrentHeroSlide((prev) => {
+      const index = HERO_SLIDE_ORDER.indexOf(prev);
+      return HERO_SLIDE_ORDER[index <= 0 ? HERO_SLIDE_ORDER.length - 1 : index - 1];
+    });
   };
 
   const handleScrollToContact = () => {
@@ -478,61 +490,66 @@ export default function App() {
           </AnimatePresence>
         </div>
 
-        {/* Navigation Dot & Text Indicators - Only show when NOT on slide 0 */}
+        {/* Product slide navigation - only when NOT on the welcome slide */}
         {currentHeroSlide !== 0 && (
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-center mt-4 md:mt-6 gap-6 md:gap-10 relative z-10 border-t border-white/10 pt-4 w-full">
-            <div className="flex flex-wrap items-center gap-3 md:gap-4 justify-center">
-              {/* Opción de Volver al Inicio */}
-              <button
-                onClick={() => setCurrentHeroSlide(0)}
-                className="w-44 py-2.5 px-5 rounded-full flex items-center justify-center space-x-2 transition-all cursor-pointer text-xs md:text-sm text-orange-300 hover:text-white font-bold bg-orange-500/15 hover:bg-[#FF8D36]/80 border border-orange-400/40 shadow-lg shadow-orange-500/10 hover:scale-102"
-              >
-                <span className="text-xs font-black">← 01</span>
-                <span>Inicio</span>
-              </button>
+          <div className="relative z-10 max-w-7xl mx-auto w-full mt-8 md:mt-10 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setCurrentHeroSlide(0)}
+              className="shrink-0 flex items-center gap-1.5 h-11 pl-3 pr-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4.5 h-4.5" />
+              <span>Inicio</span>
+            </button>
 
-              {[
-                { id: 1, tag: "02", name: "Carro & Moto", icon: Car, bg: "hover:border-emerald-500/30 hover:bg-emerald-500/5", textColor: "hover:text-emerald-400", activeBg: "border-emerald-500/40 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.25)]", activeText: "text-emerald-400", activeIconBg: "bg-emerald-500/20" },
-                { id: 2, tag: "03", name: "Empresarial", icon: Building2, bg: "hover:border-blue-500/30 hover:bg-blue-500/5", textColor: "hover:text-blue-400", activeBg: "border-blue-500/40 bg-blue-500/10 shadow-[0_0_20px_rgba(59,130,246,0.25)]", activeText: "text-blue-400", activeIconBg: "bg-blue-500/20" },
-                { id: 3, tag: "04", name: "Salud", icon: HeartPulse, bg: "hover:border-teal-500/30 hover:bg-teal-500/5", textColor: "hover:text-teal-400", activeBg: "border-teal-500/40 bg-teal-500/10 shadow-[0_0_20px_rgba(45,212,191,0.25)]", activeText: "text-teal-400", activeIconBg: "bg-teal-500/20" },
-                { id: 4, tag: "05", name: "ARL", icon: ShieldCheck, bg: "hover:border-indigo-500/30 hover:bg-indigo-500/5", textColor: "hover:text-indigo-400", activeBg: "border-indigo-500/40 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.25)]", activeText: "text-indigo-400", activeIconBg: "bg-indigo-500/20" }
-              ].map((slide) => {
-                const IconComponent = slide.icon;
-                const isActive = slide.id === currentHeroSlide;
+            <div
+              role="tablist"
+              aria-label="Tipos de seguro"
+              className="min-w-0 flex items-center gap-1 p-1 rounded-full bg-white/10 border border-white/15 backdrop-blur overflow-x-auto [scrollbar-width:none]"
+            >
+              {HERO_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = tab.id === currentHeroSlide;
                 return (
                   <button
-                    key={slide.id}
-                    onClick={() => setCurrentHeroSlide(slide.id)}
-                    className={`w-44 py-2 px-4 rounded-2xl flex items-center space-x-3 transition-all cursor-pointer text-xs md:text-sm font-semibold border ${
-                      isActive
-                        ? `${slide.activeBg} ${slide.activeText} scale-102`
-                        : `text-slate-300 bg-slate-900/40 border-white/5 ${slide.bg} ${slide.textColor} hover:scale-102`
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={tab.name}
+                    onClick={() => setCurrentHeroSlide(tab.id)}
+                    className={`relative shrink-0 flex items-center gap-2 h-9 px-3 sm:px-3.5 md:px-4 rounded-full text-sm font-bold transition-colors cursor-pointer ${
+                      isActive ? "text-[#0F1740]" : "text-white/75 hover:text-white"
                     }`}
                   >
-                    <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${isActive ? slide.activeIconBg : "bg-white/5"}`}>
-                      <IconComponent className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="text-left">
-                      <span className={`text-[10px] font-black block leading-none mb-0.5 ${isActive ? "opacity-70" : "text-slate-500"}`}>{slide.tag}</span>
-                      <span className="font-bold">{slide.name}</span>
-                    </div>
+                    {isActive && (
+                      <motion.span
+                        layoutId="hero-tab-pill"
+                        className="absolute inset-0 rounded-full bg-white shadow-md"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <Icon className="relative w-4 h-4" />
+                    <span className={`relative whitespace-nowrap ${isActive ? "" : "hidden sm:inline"}`}>{tab.name}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex space-x-2.5 justify-center">
+            <div className="hidden sm:flex shrink-0 gap-2">
               <button
+                type="button"
                 onClick={handleHeroPrev}
-                className="w-10 h-10 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
-                aria-label="Presentación anterior"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Seguro anterior"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
+                type="button"
                 onClick={handleHeroNext}
-                className="w-10 h-10 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
-                aria-label="Siguiente presentación"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Siguiente seguro"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
