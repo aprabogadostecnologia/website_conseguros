@@ -7,21 +7,25 @@ const values = [
   {
     icon: Handshake,
     title: "Confianza",
+    accent: "#121ccf",
     text: "Te explicamos cada cobertura con claridad, sin letra pequeña ni costos ocultos.",
   },
   {
     icon: ShieldCheck,
     title: "Protección",
+    accent: "#4CAF50",
     text: "Comparamos entre más de 13 aseguradoras para encontrar la cobertura que de verdad necesitas.",
   },
   {
     icon: BellRing,
     title: "Accesibilidad",
+    accent: "#FF8A65",
     text: "Sin contestadores ni esperas eternas: te responde directamente nuestro equipo.",
   },
   {
     icon: TrendingUp,
     title: "Crecimiento",
+    accent: "#9C27B0",
     text: "Acompañamos a tu empresa a medida que crece, ajustando tus pólizas en cada etapa.",
   },
 ];
@@ -68,10 +72,12 @@ export default function NosotrosSection() {
                 <motion.div
                   key={value.title}
                   {...reveal(0.16 + i * 0.06)}
-                  className="group rounded-3xl border border-slate-200/80 bg-slate-50/60 hover:bg-white hover:border-brand-blue/20 hover:shadow-xl hover:shadow-brand-blue/5 p-5 transition-all duration-300"
+                  whileHover={{ y: -6, transition: { duration: 0.3 } }}
+                  style={{ ["--accent" as string]: value.accent }}
+                  className="process-step-card rounded-3xl border border-slate-200/80 bg-slate-50/60 p-5"
                 >
-                  <span className="w-11 h-11 rounded-2xl bg-brand-blue/[0.08] text-brand-blue flex items-center justify-center group-hover:bg-brand-blue group-hover:text-white transition-colors">
-                    <Icon className="w-5 h-5" />
+                  <span className="process-step-icon-box w-11 h-11 rounded-2xl bg-[color-mix(in_srgb,var(--accent)_10%,white)] flex items-center justify-center">
+                    <Icon className="process-step-icon w-5 h-5 text-[var(--accent)]" />
                   </span>
                   <h3 className="mt-4 text-lg font-extrabold text-[#0F1740]">{value.title}</h3>
                   <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{value.text}</p>

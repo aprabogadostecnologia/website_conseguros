@@ -317,7 +317,7 @@
 }
 
 /* ----------------------------------------------
-  "Procedimiento" step cards: on hover, each card tints itself with its
+  Accent hover cards ("Procedimiento" steps and "Nosotros" values): on hover, each card tints itself with its
   own --accent color (set inline per card from data), instead of a single
   generic hover color shared by all 5.
 * ---------------------------------------------- */
