@@ -188,7 +188,7 @@ export default function WizardModal({ isOpen, onClose, onSaveConsultation }: Wiz
                     className="space-y-4"
                   >
                     <h4 className="text-lg font-bold text-gray-900 mb-1">Comencemos por lo básico</h4>
-                    <p className="text-sm text-gray-505 mb-4">Ingresa los datos para que podamos asignar el especialista adecuado a tu sector comercial.</p>
+                    <p className="text-sm text-gray-500 mb-4">Ingresa los datos para que podamos asignar el especialista adecuado a tu sector comercial.</p>
                     
                     <div className="space-y-4">
                       <div>
@@ -249,7 +249,7 @@ export default function WizardModal({ isOpen, onClose, onSaveConsultation }: Wiz
                     className="space-y-4"
                   >
                     <h4 className="text-lg font-bold text-gray-900 mb-1">¿Cuál es tu mayor foco de preocupación?</h4>
-                    <p className="text-sm text-gray-505 mb-4">Los riesgos varían de acuerdo a tu operación. Elige el primordial:</p>
+                    <p className="text-sm text-gray-500 mb-4">Los riesgos varían de acuerdo a tu operación. Elige el primordial:</p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {[
@@ -276,7 +276,7 @@ export default function WizardModal({ isOpen, onClose, onSaveConsultation }: Wiz
                             </div>
                             <div>
                               <div className="font-bold text-sm text-gray-900">{item.label}</div>
-                              <div className="text-sm text-gray-505 mt-0.5">{item.desc}</div>
+                              <div className="text-sm text-gray-500 mt-0.5">{item.desc}</div>
                             </div>
                           </button>
                         );
@@ -294,7 +294,7 @@ export default function WizardModal({ isOpen, onClose, onSaveConsultation }: Wiz
                     className="space-y-4"
                   >
                     <h4 className="text-lg font-bold text-gray-900 mb-1">¿Cuál es la escala actual de {companyName}?</h4>
-                    <p className="text-sm text-gray-505 mb-4">Nos ayuda a categorizar el volumen e infraestructura para ajustar los deducibles.</p>
+                    <p className="text-sm text-gray-500 mb-4">Nos ayuda a categorizar el volumen e infraestructura para ajustar los deducibles.</p>
 
                     <div className="space-y-3">
                       {[
@@ -313,7 +313,7 @@ export default function WizardModal({ isOpen, onClose, onSaveConsultation }: Wiz
                         >
                           <div className="pr-4">
                             <div className="font-bold text-sm text-gray-900">{item.label}</div>
-                            <div className="text-sm text-gray-505 mt-0.5">{item.desc}</div>
+                            <div className="text-sm text-gray-500 mt-0.5">{item.desc}</div>
                           </div>
                           <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                             size === item.id ? "border-brand-blue bg-brand-blue text-white" : "border-gray-300"
@@ -335,7 +335,7 @@ export default function WizardModal({ isOpen, onClose, onSaveConsultation }: Wiz
                     className="space-y-4"
                   >
                     <h4 className="text-lg font-bold text-gray-900 mb-1">¡Recomendación Preliminar Listo!</h4>
-                    <p className="text-sm text-gray-505">Basado en tus elecciones, esto es lo que Conseguros recomienda para ti:</p>
+                    <p className="text-sm text-gray-500">Basado en tus elecciones, esto es lo que Conseguros recomienda para ti:</p>
 
                     <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                       <div className="flex items-center justify-between">
@@ -348,16 +348,16 @@ export default function WizardModal({ isOpen, onClose, onSaveConsultation }: Wiz
                       <div className="space-y-3">
                         <div className="flex items-start">
                           <div className="w-5 h-5 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 mr-2">✓</div>
-                          <p className="text-sm text-gray-650"><strong className="text-gray-800">Póliza Base Sugerida:</strong> Cobertura Integral de {getRiskTitle(riskConcern)} con deducible preferente para {size} empresa.</p>
+                          <p className="text-sm text-gray-600"><strong className="text-gray-800">Póliza Base Sugerida:</strong> Cobertura Integral de {getRiskTitle(riskConcern)} con deducible preferente para {size} empresa.</p>
                         </div>
                         <div className="flex items-start">
                           <div className="w-5 h-5 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 mr-2">✓</div>
-                          <p className="text-sm text-gray-650"><strong className="text-gray-800">Estrategia Proactiva:</strong> Acompañamiento legal de siniestralidad prioritario (AHORRA hasta un 25% en primas anuales mediante inspecciones físicas preventivas).</p>
+                          <p className="text-sm text-gray-600"><strong className="text-gray-800">Estrategia Proactiva:</strong> Acompañamiento legal de siniestralidad prioritario (AHORRA hasta un 25% en primas anuales mediante inspecciones físicas preventivas).</p>
                         </div>
                       </div>
                     </div>
 
-                    <p className="text-xs md:text-sm text-gray-650 leading-relaxed font-semibold">Al hacer clic en "Confirmar y agendar", daremos de alta este perfil comercial y solicitaremos las cotizaciones más competitivas con compañías AAA (Sura, AXA Colpatria, Allianz) de manera totalmente transparente.</p>
+                    <p className="text-xs md:text-sm text-gray-600 leading-relaxed font-semibold">Al hacer clic en "Confirmar y agendar", daremos de alta este perfil comercial y solicitaremos las cotizaciones más competitivas con compañías AAA (Sura, AXA Colpatria, Allianz) de manera totalmente transparente.</p>
                   </motion.div>
                 )}
               </div>

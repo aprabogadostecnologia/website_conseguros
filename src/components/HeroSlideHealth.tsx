@@ -9,7 +9,7 @@ const WHATSAPP_MESSAGE = "Hola Conseguros, quiero cotizar un seguro de salud col
 const bullets = [
   { title: "Clínicas de primer nivel:", text: "hospitalización en las clínicas más reconocidas de Colombia." },
   { title: "Especialistas directos:", text: "consultas sin pasar por médico general." },
-  { title: "Ahorro tributario:", text: "pólizas deducibles del impuesto sobre la renta para empresas." },
+  { title: "Ahorro tributario:", text: "posibles beneficios en renta para empresas, según la ley." },
 ];
 
 const plans = [

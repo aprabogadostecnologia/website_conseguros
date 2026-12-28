@@ -42,15 +42,15 @@ function AnimatedStat({ target, prefix = "", label, icon: Icon, delay }: StatPro
   }, [isInView, target, delay]);
 
   return (
-    <div ref={ref} className="flex flex-col items-center text-center px-6">
+    <div ref={ref} className="flex flex-col items-center text-center px-4 py-8 first:pt-0 last:pb-0 md:py-0">
       <div className="w-11 h-11 rounded-2xl bg-white/10 text-white flex items-center justify-center mb-4">
         <Icon className="w-5 h-5" />
       </div>
-      <div className="text-6xl md:text-7xl lg:text-8xl font-black text-white tracking-tighter tabular-nums">
+      <div className="text-6xl md:text-5xl lg:text-7xl xl:text-8xl font-black text-white tracking-tighter tabular-nums">
         {prefix}
         {value.toLocaleString("es-CO")}
       </div>
-      <div className="text-blue-100/80 font-extrabold uppercase tracking-[0.2em] text-xs md:text-sm mt-3">
+      <div className="text-blue-100 font-extrabold uppercase tracking-[0.2em] text-xs md:text-sm mt-3">
         {label}
       </div>
     </div>

@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, ElementType } from "react";
+import { useState, useRef, ElementType } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Car, HardHat, FileClock, Phone, ArrowLeft, ArrowRight, ShieldCheck, UserCheck, UserPlus } from "lucide-react";
-import { buildWhatsAppUrl } from "../constants";
+import { BUSINESS_HOURS, buildWhatsAppUrl } from "../constants";
+import { useDialog } from "../useDialog";
 
 interface SiniestroModalProps {
   isOpen: boolean;
@@ -11,7 +12,6 @@ interface SiniestroModalProps {
 interface Contact {
   agency: string;
   phone: string;
-  featured?: boolean;
 }
 
 interface SiniestroType {
@@ -24,6 +24,8 @@ interface SiniestroType {
   contacts: Contact[];
 }
 
+// Insurer lines checked on 2026-12-22 against each company's site and the ARL
+// directory of the Ministerio de Salud. Re-check them periodically.
 const SINIESTRO_TYPES: SiniestroType[] = [
   {
     id: "automovil",
@@ -42,11 +44,10 @@ const SINIESTRO_TYPES: SiniestroType[] = [
       "Permanece en el lugar hasta que lleguen las autoridades y se elabore el reporte oficial.",
     ],
     contacts: [
-      { agency: "Conseguros Urgencias Viales", phone: "+57 (310) 555-0199", featured: true },
-      { agency: "Seguros SURA", phone: "#434 o 01 8000 51 8888" },
-      { agency: "AXA Colpatria", phone: "#247 o 01 8000 513 000" },
-      { agency: "Allianz Seguros", phone: "#265 o 01 8000 514 400" },
-      { agency: "Mapfre Colombia", phone: "#324 o 01 8000 970 020" },
+      { agency: "Seguros SURA", phone: "#888 o 01 8000 518 888" },
+      { agency: "AXA Colpatria", phone: "#247 o 01 8000 512 620" },
+      { agency: "Allianz Seguros", phone: "#265 o 01 8000 513 500" },
+      { agency: "Mapfre Colombia", phone: "#624 o 01 8000 519 991" },
     ],
   },
   {
@@ -65,7 +66,6 @@ const SINIESTRO_TYPES: SiniestroType[] = [
       "Reporta el accidente a la ARL diligenciando el formulario FURAT dentro de las 48 horas hábiles siguientes.",
     ],
     contacts: [
-      { agency: "Soporte Conseguros SST", phone: "+57 (312) 444-0280", featured: true },
       { agency: "ARL SURA", phone: "01 8000 511 414" },
       { agency: "ARL Positiva", phone: "01 8000 111 170" },
       { agency: "ARL Bolívar", phone: "01 8000 123 322" },
@@ -96,25 +96,10 @@ const WhatsAppIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const current = SINIESTRO_TYPES.find((t) => t.id === selectedId) ?? null;
-  const selectedRef = useRef(selectedId);
-  selectedRef.current = selectedId;
 
-  // Lock page scroll; Escape goes back one step, then closes.
-  useEffect(() => {
-    if (!isOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (selectedRef.current === null) onClose();
-      else setSelectedId(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [isOpen, onClose]);
+  // Escape goes back one step, then closes.
+  const panelRef = useRef<HTMLElement>(null);
+  useDialog(panelRef, () => (selectedId === null ? onClose() : setSelectedId(null)), isOpen);
 
   if (!isOpen) return null;
 
@@ -142,11 +127,13 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
 
       {/* Panel */}
       <motion.aside
+        ref={panelRef}
+        tabIndex={-1}
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "tween", ease, duration: 0.4 }}
-        className="relative w-full sm:w-[92%] max-w-[30rem] h-full bg-white flex flex-col shadow-2xl sm:rounded-l-[2rem] overflow-hidden"
+        className="relative outline-none w-full sm:w-[92%] max-w-[30rem] h-full bg-white flex flex-col shadow-2xl sm:rounded-l-[2rem] overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-7 pb-5 border-b border-slate-100">
@@ -156,7 +143,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
               </span>
-              <span className="text-[11px] font-extrabold text-rose-600 tracking-wide">Centro de asistencia de siniestros</span>
+              <span className="text-xs font-extrabold text-rose-700 tracking-wide">Centro de asistencia de siniestros</span>
             </span>
             <h2
               id="siniestro-title"
@@ -172,7 +159,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+            className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
             aria-label="Cerrar"
           >
             <X className="w-5 h-5" />
@@ -212,7 +199,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
                         </span>
                         <span className="flex-1 min-w-0">
                           <span className="block text-base font-extrabold text-[#0F1740]">{item.name}</span>
-                          <span className="block mt-0.5 text-sm text-slate-500">{item.hint}</span>
+                          <span className="block mt-0.5 text-sm text-slate-600">{item.hint}</span>
                         </span>
                         <ArrowRight className="w-4 h-4 shrink-0 text-slate-300 group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all" />
                       </motion.button>
@@ -226,7 +213,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
                   </span>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     <span className="font-extrabold text-[#0F1740]">¿Hay heridos?</span> Llama primero a la línea de emergencias{" "}
-                    <a href="tel:123" className="font-extrabold text-rose-600 underline decoration-rose-300 underline-offset-2">123</a>.
+                    <a href="tel:123" className="font-extrabold text-rose-700 underline decoration-rose-300 underline-offset-2">123</a>.
                   </p>
                 </div>
               </motion.div>
@@ -241,7 +228,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
                 <button
                   type="button"
                   onClick={() => setSelectedId(null)}
-                  className="-ml-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold text-slate-500 hover:text-brand-blue hover:bg-brand-blue/[0.06] transition-colors cursor-pointer"
+                  className="-ml-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-brand-blue hover:bg-brand-blue/[0.06] transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Cambiar tipo de siniestro
@@ -250,7 +237,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
                 {current.id === "reclamacion" ? (
                   <div className="mt-5">
                     <p className="text-[15px] text-slate-600 leading-relaxed">
-                      Cuéntanos tu situación por WhatsApp y le damos seguimiento de inmediato. Elige la opción que te corresponde:
+                      Cuéntanos tu situación por WhatsApp y le damos seguimiento. Elige la opción que te corresponde:
                     </p>
                     <div className="mt-6 space-y-3">
                       {[
@@ -269,7 +256,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
                           </span>
                           <span className="flex-1 min-w-0">
                             <span className="block text-base font-extrabold text-[#0F1740]">{title}</span>
-                            <span className="block mt-0.5 text-sm text-slate-500">{text}</span>
+                            <span className="block mt-0.5 text-sm text-slate-600">{text}</span>
                           </span>
                           <WhatsAppIcon className="w-5 h-5 shrink-0 text-emerald-500" />
                         </a>
@@ -285,7 +272,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
                           <ShieldCheck className="w-4 h-4" />
                         </span>
                         <div>
-                          <span className="block text-[11px] font-extrabold uppercase tracking-wider text-brand-blue">Póliza que responde</span>
+                          <span className="block text-xs font-extrabold uppercase tracking-wider text-brand-blue">Póliza que responde</span>
                           <span className="block mt-0.5 text-sm font-extrabold text-[#0F1740]">{current.coverage.name}</span>
                           <span className="block mt-1 text-sm text-slate-600 leading-relaxed">{current.coverage.description}</span>
                         </div>
@@ -294,7 +281,7 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
 
                     {/* Steps */}
                     <section>
-                      <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Qué hacer ahora</h3>
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">Qué hacer ahora</h3>
                       <ol className="mt-4">
                         {current.steps.map((step, idx) => (
                           <li key={idx} className="relative flex gap-4 pb-5 last:pb-0">
@@ -312,28 +299,22 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
 
                     {/* Contacts */}
                     <section>
-                      <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Líneas de atención</h3>
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">Líneas de atención</h3>
                       <div className="mt-3 rounded-3xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
                         {current.contacts.map((contact) => (
                           <a
                             key={contact.agency}
                             href={`tel:${toTel(contact.phone)}`}
-                            className={`group flex items-center gap-3 px-4 py-3 transition-colors ${
-                              contact.featured ? "bg-brand-blue/[0.04] hover:bg-brand-blue/[0.08]" : "hover:bg-slate-50"
-                            }`}
+                            className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50"
                           >
                             <span
-                              className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-colors ${
-                                contact.featured
-                                  ? "bg-brand-blue text-white"
-                                  : "bg-slate-100 text-slate-500 group-hover:bg-brand-blue group-hover:text-white"
-                              }`}
+                              className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600 group-hover:bg-brand-blue group-hover:text-white"
                             >
                               <Phone className="w-3.5 h-3.5" />
                             </span>
                             <span className="flex-1 min-w-0">
                               <span className="block text-sm font-bold text-[#0F1740]">{contact.agency}</span>
-                              <span className="block text-[13px] font-semibold text-slate-500 tabular-nums">{contact.phone}</span>
+                              <span className="block text-[13px] font-semibold text-slate-600 tabular-nums">{contact.phone}</span>
                             </span>
                             <ArrowRight className="w-4 h-4 shrink-0 text-slate-300 group-hover:text-brand-blue transition-colors" />
                           </a>
@@ -354,15 +335,14 @@ export default function SiniestroModal({ isOpen, onClose }: SiniestroModalProps)
               href={buildWhatsAppUrl(emergencyMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="group w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-full font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition-all active:scale-[0.98]"
+              className="group w-full flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white py-3.5 rounded-full font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition-all active:scale-[0.98]"
             >
               <WhatsAppIcon />
               Hablar con un asesor ahora
             </a>
           )}
-          <div className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Líneas habilitadas 24/7 en Colombia
+          <div className="flex items-center text-center text-xs font-semibold text-slate-600">
+            Nuestros asesores atienden de {BUSINESS_HOURS.toLowerCase()} Fuera de ese horario, llama a tu aseguradora o ARL.
           </div>
         </div>
       </motion.aside>

@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { X, CheckSquare, ArrowRight, BookOpen, AlertCircle, FileSpreadsheet, Sparkles } from "lucide-react";
+import { X, CheckSquare, ArrowRight, Award, BookOpen, ClipboardList, Layers, LifeBuoy, Search, Sparkles } from "lucide-react";
 import { AdvisoryStep } from "../types";
+import { closePanel, openPanel, useHash } from "../hashPanel";
+import { useDialog } from "../useDialog";
 
 export default function ProcessSection() {
-  const [activeStepId, setActiveStepId] = useState<string | null>(null);
+  const hash = useHash();
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const steps: AdvisoryStep[] = [
     {
@@ -14,9 +17,9 @@ export default function ProcessSection() {
       title: "Diligencias el perfil",
       description: "Analizamos tu entorno en 5 minutos para perfilar tus riesgos clave.",
       badgeBg: "bg-[#FFF3EF]",
-      textCol: "text-[#FF8A65]",
+      textCol: "text-[#B23C17]",
       accentColor: "#FF8A65",
-      icon: "assignment",
+      icon: ClipboardList,
       details: [
         "Identificación de clasificación ARL de los colaboradores.",
         "Segmentación geográfica de oficinas, bodegas o depósitos.",
@@ -25,30 +28,14 @@ export default function ProcessSection() {
       ]
     },
     {
-      id: "step_siniestro",
-      number: "Paso 02",
-      title: "Reportas Siniestros 24/7",
-      description: "Activamos protocolos inmediatos de soporte para mitigar impactos financieros.",
-      badgeBg: "bg-red-50",
-      textCol: "text-red-500",
-      accentColor: "#ef4444",
-      icon: "gavel",
-      details: [
-        "Defensa técnica y jurídica in situ en caso de accidentes graves.",
-        "Asistencia inmediata para grúas, auxilio vial o médico nacional.",
-        "Radicación veloz de reclamación ante aseguradoras en 2 horas.",
-        "Seguimiento diario del estatus de reclamación e indemnizaciones."
-      ]
-    },
-    {
       id: "step2",
-      number: "Paso 03",
+      number: "Paso 02",
       title: "Analizamos el mercado",
       description: "Cotizamos en paralelo con las aseguradoras AAA más sólidas del país.",
       badgeBg: "bg-[#E8E9FF]",
       textCol: "text-brand-blue",
       accentColor: "#121ccf",
-      icon: "search",
+      icon: Search,
       details: [
         "Envío de cotizaciones simultáneas a Sura, AXA Colpatria, Allianz y Mapfre.",
         "Negociación directa de primas en bloque aprovechando nuestro volumen.",
@@ -58,13 +45,13 @@ export default function ProcessSection() {
     },
     {
       id: "step3",
-      number: "Paso 04",
+      number: "Paso 03",
       title: "Filtramos un Top 3",
       description: "Depuramos y seleccionamos exclusivamente las 3 mejores opciones técnicas.",
       badgeBg: "bg-[#F3E5F5]",
       textCol: "text-[#9C27B0]",
       accentColor: "#9C27B0",
-      icon: "layers",
+      icon: Layers,
       details: [
         "Descarte inmediato de ofertas con garantías de retención excesivas.",
         "Elaboración de un comparativo interactivo cara a cara.",
@@ -74,23 +61,40 @@ export default function ProcessSection() {
     },
     {
       id: "step4",
-      number: "Paso 05",
+      number: "Paso 04",
       title: "Tú decides y gestionamos",
       description: "Eliges la opción perfecta y nosotros nos encargamos del papeleo digital.",
       badgeBg: "bg-[#E8F5E9]",
-      textCol: "text-[#4CAF50]",
+      textCol: "text-[#2E7D32]",
       accentColor: "#4CAF50",
-      icon: "workspace_premium",
+      icon: Award,
       details: [
         "Firma digital segura y ágil sin requerir traslados físicos.",
         "Emisión prioritaria de pólizas y facturas integradas en 24 horas.",
         "Carga automática al módulo de alertas preventivas de renovación.",
-        "Acompañamiento legal total e ilimitado en caso de siniestros o reclamos complejos."
+        "Acompañamiento en siniestros y reclamos complejos, según el alcance de tu póliza."
+      ]
+    },
+    {
+      id: "step_siniestro",
+      number: "Paso 05",
+      title: "Te acompañamos en el siniestro",
+      description: "Activamos protocolos inmediatos de soporte para mitigar impactos financieros.",
+      badgeBg: "bg-red-50",
+      textCol: "text-red-700",
+      accentColor: "#ef4444",
+      icon: LifeBuoy,
+      details: [
+        "Defensa técnica y jurídica in situ en caso de accidentes graves.",
+        "Asistencia inmediata para grúas, auxilio vial o médico nacional.",
+        "Radicación veloz de reclamación ante aseguradoras en 2 horas.",
+        "Seguimiento diario del estatus de reclamación e indemnizaciones."
       ]
     }
   ];
 
-  const activeStep = steps.find((s) => s.id === activeStepId);
+  const activeStep = steps.find((s) => hash === `proceso-${s.id}`);
+  useDialog(panelRef, closePanel, !!activeStep);
 
   return (
     <section className="py-12 md:py-14 px-8 md:px-16 bg-surface relative overflow-hidden">
@@ -111,10 +115,10 @@ export default function ProcessSection() {
           <defs>
             <linearGradient id="process-grad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#FF8A65" />
-              <stop offset="25%" stopColor="#ef4444" />
-              <stop offset="50%" stopColor="#121ccf" />
-              <stop offset="75%" stopColor="#9C27B0" />
-              <stop offset="100%" stopColor="#4CAF50" />
+              <stop offset="25%" stopColor="#121ccf" />
+              <stop offset="50%" stopColor="#9C27B0" />
+              <stop offset="75%" stopColor="#4CAF50" />
+              <stop offset="100%" stopColor="#ef4444" />
             </linearGradient>
             <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="3" result="blur" />
@@ -178,13 +182,13 @@ export default function ProcessSection() {
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="text-center mb-16">
-          <span className="text-[#FF8A65] font-extrabold tracking-[0.2em] text-sm md:text-base uppercase block mb-4">
+          <span className="text-brand-blue font-extrabold tracking-[0.25em] text-sm md:text-base uppercase block mb-4">
             PROCEDIMIENTO CLARO
           </span>
-          <h2 className="text-5xl md:text-6xl font-extrabold text-[#0F1740] mb-6 tracking-tight">
+          <h2 className="font-display font-extrabold text-[#0F1740] text-4xl md:text-5xl xl:text-[3.5rem] leading-[1.05] mb-6 tracking-tight text-balance">
             ¿Cómo funciona nuestra asesoría proactiva?
           </h2>
-          <p className="text-gray-500 max-w-3xl mx-auto text-lg md:text-xl font-medium leading-relaxed">
+          <p className="text-slate-600 max-w-3xl mx-auto text-base md:text-lg font-medium leading-relaxed">
             Desde la primera consulta virtual gratuita hasta el acompañamiento legal de siniestralidad. Siempre estamos de tu lado.
           </p>
         </div>
@@ -200,36 +204,26 @@ export default function ProcessSection() {
               transition={{ delay: idx * 0.1, duration: 0.5 }}
               whileHover={{ y: -6 }}
               style={{ ["--accent" as string]: item.accentColor }}
-              className="process-step-card bg-white/92 backdrop-blur-md p-8 rounded-[2rem] border border-gray-100/90 shadow-xs flex flex-col items-center text-center relative group"
+              className="process-step-card bg-white/92 backdrop-blur-md p-6 rounded-[2rem] border border-gray-100/90 shadow-xs flex flex-col items-center text-center relative group"
             >
-              <div className="w-full flex justify-center mb-8">
-                <span className="text-[10px] font-extrabold text-gray-400 tracking-widest uppercase">
-                  CONSEGUROS
-                </span>
-              </div>
-
               <div className="process-step-icon-box w-16 h-16 bg-slate-50/80 rounded-2xl flex items-center justify-center mb-5 shadow-xs border border-gray-100/30">
-                <span className="process-step-icon material-symbols-outlined text-gray-700 text-3xl">
-                  {item.icon}
-                </span>
+                <item.icon className="process-step-icon w-7 h-7 text-gray-700" />
               </div>
 
               <span className={`process-step-badge px-4 py-1.5 ${item.badgeBg} ${item.textCol} text-sm font-black rounded-full mb-5`}>
                 {item.number}
               </span>
 
-              <h4 className="text-xl font-bold text-[#0F1740] mb-12 leading-snug">
+              <h3 className="text-xl font-bold text-[#0F1740] mb-6 leading-snug">
                 {item.title}
-              </h4>
+              </h3>
 
               <button
-                onClick={() => setActiveStepId(item.id)}
-                className="mt-auto text-gray-400 text-sm font-semibold flex items-center hover:text-brand-blue transition-colors group/btn cursor-pointer"
+                onClick={() => openPanel(`proceso-${item.id}`)}
+                className="mt-auto min-h-11 text-slate-600 text-sm font-semibold flex items-center hover:text-brand-blue transition-colors group/btn cursor-pointer"
               >
-                Ver más detalles 
-                <span className="material-symbols-outlined text-sm ml-1 group-hover/btn:translate-x-1 transition-transform">
-                  arrow_forward
-                </span>
+                Ver más detalles
+                <ArrowRight className="w-4 h-4 ml-1.5 shrink-0 group-hover/btn:translate-x-1 transition-transform" />
               </button>
             </motion.div>
           ))}
@@ -238,7 +232,7 @@ export default function ProcessSection() {
         {/* Dynamic Detail Centered Modal (portal a body para escapar del stacking context de la sección) */}
         {createPortal(
         <AnimatePresence>
-          {activeStepId && activeStep && (
+          {activeStep && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -246,26 +240,32 @@ export default function ProcessSection() {
               className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-slate-950/40 backdrop-blur-sm"
             >
               {/* Back drop click closer */}
-              <div className="absolute inset-0" onClick={() => setActiveStepId(null)} />
+              <div className="absolute inset-0" onClick={closePanel} />
 
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20, transition: { duration: 0.2 } }}
                 transition={{ type: "spring", damping: 30, stiffness: 220 }}
-                className="relative w-full max-w-3xl bg-white max-h-[90vh] md:max-h-[85vh] shadow-2xl rounded-[2.5rem] p-6 md:p-10 flex flex-col justify-between overflow-y-auto z-10"
+                ref={panelRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="process-title"
+                className="relative outline-none w-full max-w-3xl bg-white max-h-[90vh] md:max-h-[85vh] shadow-2xl rounded-[2.5rem] p-6 md:p-10 flex flex-col justify-between overflow-y-auto z-10"
               >
                 <div>
                   <div className="flex items-center justify-between border-b border-gray-100 pb-6 mb-6">
                     <div className="flex items-center space-x-3">
-                      <span className={`px-4 py-1.5 text-xs font-bold rounded-full ${activeStep.badgeBg} ${activeStep.textCol}`}>
+                      <span className={`px-4 py-1.5 shrink-0 text-xs font-bold rounded-full ${activeStep.badgeBg} ${activeStep.textCol}`}>
                         {activeStep.number}
                       </span>
-                      <h3 className="text-2xl font-extrabold text-[#0F1740] tracking-tight">{activeStep.title}</h3>
+                      <h2 id="process-title" className="text-xl sm:text-2xl font-extrabold text-[#0F1740] tracking-tight">{activeStep.title}</h2>
                     </div>
                     <button
-                      onClick={() => setActiveStepId(null)}
-                      className="p-2 rounded-full hover:bg-slate-100 text-gray-400 hover:text-gray-900 transition-colors"
+                      onClick={closePanel}
+                      aria-label="Cerrar"
+                      className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -276,7 +276,7 @@ export default function ProcessSection() {
                   </p>
 
                   <div className="space-y-6">
-                    <div className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center select-none">
+                    <div className="text-xs font-bold text-slate-600 uppercase tracking-widest flex items-center select-none">
                       <Sparkles className="w-4.5 h-4.5 mr-1.5 text-brand-blue" />
                       Estructura del proceso Conseguros
                     </div>
@@ -285,7 +285,7 @@ export default function ProcessSection() {
                       {activeStep.details.map((detail, idx) => (
                         <div
                           key={idx}
-                          className="flex items-start bg-slate-50 p-4.5 rounded-2xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/50 transition-all duration-300 shadow-3xs"
+                          className="flex items-start bg-slate-50 p-4.5 rounded-2xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/50 transition-all duration-300 shadow-2xs"
                         >
                           <div className={`p-1 rounded-lg mr-3 shrink-0 ${activeStep.badgeBg} ${activeStep.textCol} flex items-center justify-center`}>
                             <CheckSquare className="w-4.5 h-4.5" />
@@ -297,7 +297,7 @@ export default function ProcessSection() {
                   </div>
 
                   <div className="mt-8 p-5 rounded-2xl bg-blue-50 border border-blue-100 flex items-start space-x-4 text-brand-blue">
-                    <BookOpen className="w-5 w-5 shrink-0 mt-0.5" />
+                    <BookOpen className="w-5 h-5 shrink-0 mt-0.5" />
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wider">Beneficios Clave</div>
                       <p className="text-xs text-blue-900/85 mt-1.5 leading-relaxed font-medium">
@@ -309,11 +309,10 @@ export default function ProcessSection() {
 
                 <div className="pt-8 border-t border-gray-100 mt-8 flex justify-end">
                   <button
-                    onClick={() => setActiveStepId(null)}
-                    style={{ backgroundColor: activeStep.accentColor }}
-                    className="w-full md:w-auto px-8 py-4 text-white rounded-full font-bold text-sm transition-all text-center flex items-center justify-center space-x-2 hover:brightness-105 active:scale-[0.98]"
+                    onClick={closePanel}
+                    className="w-full md:w-auto px-8 py-4 bg-brand-blue text-white cursor-pointer rounded-full font-bold text-sm transition-all text-center flex items-center justify-center space-x-2 hover:brightness-105 active:scale-[0.98]"
                   >
-                    <span>Cerrar Detalle</span>
+                    <span>Cerrar detalle</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>

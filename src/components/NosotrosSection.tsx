@@ -48,7 +48,7 @@ export default function NosotrosSection() {
             className="inline-flex items-center gap-2 rounded-full bg-brand-blue/[0.06] border border-brand-blue/15 px-3.5 py-1.5 mb-5"
           >
             <span className="h-2 w-2 rounded-full bg-brand-blue" />
-            <span className="text-[11px] md:text-xs font-extrabold text-brand-blue tracking-wide">Quiénes somos</span>
+            <span className="text-xs font-extrabold text-brand-blue tracking-wide">Quiénes somos</span>
           </motion.span>
 
           <motion.h2

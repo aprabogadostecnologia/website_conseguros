@@ -60,7 +60,7 @@ export default function SavedQueries({ requests, onClear, onRemove }: SavedQueri
                   </button>
                 </div>
 
-                <p className="text-sm text-gray-550 mb-4 font-semibold">
+                <p className="text-sm text-gray-600 mb-4 font-semibold">
                   Aquí puedes ver las cotizaciones simuladas y asesorías registradas localmente en este dispositivo:
                 </p>
 

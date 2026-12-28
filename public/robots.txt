@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://conseguros.com.co/sitemap.xml

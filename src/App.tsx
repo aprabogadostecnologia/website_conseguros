@@ -1,12 +1,16 @@
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { Mail, CheckCircle2, Instagram, Linkedin, Facebook, MessageSquare, ShieldCheck, Heart, Sparkles, Send, Shield, Building2, Scale, ShieldAlert, Car, Stethoscope, ChevronRight, ChevronLeft, HeartPulse, Bike } from "lucide-react";
 
 import { ConsultationRequest } from "./types";
+import { BUSINESS_HOURS, COMPANY, SHOW_QUOTER, SOCIAL_LINKS } from "./constants";
+import { closePanel, openPanel, useHash } from "./hashPanel";
+import { scrollToContact, scrollToSection } from "./scroll";
 import Navbar from "./components/Navbar";
 import NosotrosSection from "./components/NosotrosSection";
 import type { ServiceDetail } from "./components/ServiceDetailsModal";
+import type { LegalDocumentId } from "./components/LegalModal";
 
 const WizardModal = lazy(() => import("./components/WizardModal"));
 const EstimatorCalculator = lazy(() => import("./components/EstimatorCalculator"));
@@ -14,6 +18,7 @@ const ProcessSection = lazy(() => import("./components/ProcessSection"));
 const QuestionsAndContactSection = lazy(() => import("./components/QuestionsAndContactSection"));
 const SiniestroModal = lazy(() => import("./components/SiniestroModal"));
 const ServiceDetailsModal = lazy(() => import("./components/ServiceDetailsModal"));
+const LegalModal = lazy(() => import("./components/LegalModal"));
 const HeroWebGLBackground = lazy(() => import("./components/HeroWebGLBackground"));
 const TrajectoryStats = lazy(() => import("./components/TrajectoryStats"));
 const HeroSlideWelcome = lazy(() => import("./components/HeroSlideWelcome"));
@@ -111,7 +116,7 @@ const SERVICES_DATA: ServiceDetail[] = [
         "RCE en predios, labores ejecutadas y operaciones logísticas"
       ],
       premiumBenefits: [
-        "Honorarios ilimitados de abogados penalistas/civiles contratados",
+        "Honorarios de abogados civiles y penalistas, según los límites de la póliza",
         "Protección extendida para contratistas y operarios temporales",
         "Fianzas y garantías de caución judicial inmediatas"
       ],
@@ -163,7 +168,7 @@ const SERVICES_DATA: ServiceDetail[] = [
         "Seguros contra accidentes de trabajo de alta peligrosidad"
       ],
       premiumBenefits: [
-        "Deducción tributaria directa del impuesto de renta (100%)",
+        "Posibles beneficios tributarios en renta, según la ley y tu situación fiscal",
         "Acompañamiento prioritario en el Comité Paritario (COPASST)",
         "Plataforma digital para monitoreo de bienestar psicológico"
       ],
@@ -247,6 +252,19 @@ const slide2Specs = [
   },
 ];
 
+const LEGAL_LINKS: { id: LegalDocumentId; label: string }[] = [
+  { id: "terminos", label: "Términos del Servicio" },
+  { id: "tratamiento-de-datos", label: "Tratamiento de Datos" },
+];
+
+const FOOTER_SOCIALS = [
+  { label: "Instagram", icon: Instagram, url: SOCIAL_LINKS.instagram },
+  { label: "LinkedIn", icon: Linkedin, url: SOCIAL_LINKS.linkedin },
+  { label: "Facebook", icon: Facebook, url: SOCIAL_LINKS.facebook },
+].filter((social) => social.url);
+
+const SECTION_IDS = ["nosotros", "nuestros-servicios", "proceso", "contacto"];
+
 const HERO_TABS = [
   { id: 1, name: "Auto y moto", icon: Car },
   { id: 3, name: "Salud", icon: HeartPulse },
@@ -257,8 +275,10 @@ const HERO_SLIDE_ORDER = HERO_TABS.map((tab) => tab.id);
 
 export default function App() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
-  const [isSiniestroOpen, setIsSiniestroOpen] = useState(false);
-  const [selectedService, setSelectedService] = useState<ServiceDetail | null>(null);
+  const hash = useHash();
+  const isSiniestroOpen = hash === "siniestros";
+  const selectedService = SERVICES_DATA.find((srv) => hash === `servicio-${srv.id}`) ?? null;
+  const legalDocument = LEGAL_LINKS.find((link) => link.id === hash)?.id ?? null;
   const [savedRequests, setSavedRequests] = useState<ConsultationRequest[]>([]);
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   const [activeSpecIndex, setActiveSpecIndex] = useState(0);
@@ -308,16 +328,7 @@ export default function App() {
 
   const handleScrollToContact = () => {
     setIsWizardOpen(false);
-    const element = document.getElementById("contacto");
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => {
-        const input = element.querySelector("input[type='email']");
-        if (input) {
-          (input as HTMLInputElement).focus();
-        }
-      }, 850);
-    }
+    scrollToContact();
   };
 
   const triggerQuote = (type: "autos" | "motos" | "salud" | "arl" | string) => {
@@ -338,6 +349,15 @@ export default function App() {
       heroEl.scrollIntoView({ behavior: "smooth" });
     }
   };
+
+  // Direct links to a section (e.g. /#proceso)
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id === "contacto") scrollToContact();
+    else if (SECTION_IDS.includes(id)) scrollToSection(id);
+    // The step dialog lives in a lazy section: bring it near the viewport so it mounts.
+    else if (id.startsWith("proceso-")) document.getElementById("proceso")?.scrollIntoView();
+  }, []);
 
   // Load from local storage
   useEffect(() => {
@@ -372,13 +392,14 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white font-sans text-brand-dark flex flex-col justify-between selection:bg-brand-blue selection:text-white antialiased">
       
       {/* 1. Header Toolbar */}
       <Navbar 
         onOpenWizard={handleScrollToContact} 
         onSaveConsultation={handleSaveRequest} 
-        onOpenSiniestro={() => setIsSiniestroOpen(true)}
+        onOpenSiniestro={() => openPanel("siniestros")}
       />
 
       {/* 2. Hero Presentation Area */}
@@ -594,10 +615,10 @@ export default function App() {
             <span className="text-brand-blue font-extrabold tracking-[0.25em] text-sm md:text-base uppercase block mb-4">
               NUESTRAS COBERTURAS
             </span>
-            <h2 className="text-5xl md:text-6xl font-extrabold text-[#0F1740] mb-6 tracking-tight">
-              Soluciones Integrales para proteger tu operación
+            <h2 className="font-display font-extrabold text-[#0F1740] text-4xl md:text-5xl xl:text-[3.5rem] leading-[1.05] mb-6 tracking-tight text-balance">
+              Soluciones integrales para proteger tu operación
             </h2>
-            <p className="text-gray-500 max-w-3xl mx-auto text-lg md:text-xl font-medium leading-relaxed">
+            <p className="text-slate-600 max-w-3xl mx-auto text-base md:text-lg font-medium leading-relaxed">
               Nos especializamos en blindar cada pilar de tu mediana empresa en Colombia. Analizamos e interactuamos directamente con las mejores coberturas del mercado.
             </p>
           </div>
@@ -611,7 +632,7 @@ export default function App() {
               return (
                 <div 
                   key={srv.id}
-                  onClick={() => setSelectedService(srv)}
+                  onClick={() => openPanel(`servicio-${srv.id}`)}
                   className="service-accordion-card group"
                 >
                   {/* Background Image */}
@@ -623,30 +644,30 @@ export default function App() {
                     referrerPolicy="no-referrer"
                   />
 
-                  {/* Vertical Collapsed Title (Only visible when NOT hovered on desktop) */}
-                  <div className="service-accordion-collapsed-title">
-                    {srv.badgeText}
+                  {/* Service name (desktop, while the card is collapsed); the open content repeats it */}
+                  <div className="service-accordion-collapsed-title" aria-hidden="true">
+                    {srv.name}
                   </div>
 
                   {/* Floating Center Badge / Icon */}
                   <div className="service-accordion-center-badge">
-                    <IconComponent className="w-8 h-8 md:w-11 md:h-11" />
+                    <IconComponent className="w-6 h-6 lg:w-7 lg:h-7" />
                   </div>
 
                   {/* Content (slides up and becomes visible on hover) */}
                   <div className="service-accordion-content w-full bg-gradient-to-t from-slate-950 via-[#0F1740]/90 to-transparent pt-12 text-white">
-                    <span className="inline-block bg-white/15 backdrop-blur-md px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-3">
+                    <span className="inline-block bg-white/15 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3">
                       {srv.badgeText}
                     </span>
                     <h3 className="text-xl md:text-2xl font-black text-white mb-2 leading-tight drop-shadow-sm">
                       {srv.name}
                     </h3>
-                    <p className="text-xs md:text-sm text-slate-300 leading-relaxed mb-4 max-w-md line-clamp-3 md:line-clamp-none">
+                    <p className="text-xs md:text-sm text-slate-300 leading-relaxed mb-4 max-w-md line-clamp-3 lg:line-clamp-none">
                       {srv.shortDesc}
                     </p>
                     
                     {/* Tiny visual list of items for desktop only */}
-                    <div className="hidden md:block mb-5">
+                    <div className="hidden lg:block mb-5">
                       <ul className="space-y-1.5">
                         {srv.details.coverage.slice(0, 3).map((item, idx) => (
                           <li key={idx} className="flex items-center text-xs text-slate-200">
@@ -660,9 +681,9 @@ export default function App() {
                     <button 
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelectedService(srv);
+                        openPanel(`servicio-${srv.id}`);
                       }}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-brand-dark hover:bg-slate-100 hover:text-brand-blue font-extrabold text-xs transition-all pointer-events-auto cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-5 min-h-11 rounded-full bg-white text-brand-dark hover:bg-slate-100 hover:text-brand-blue font-extrabold text-xs transition-all pointer-events-auto cursor-pointer"
                     >
                       <span>Ver detalles de póliza</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -684,16 +705,16 @@ export default function App() {
               </div>
               <div>
                 <h3 className="text-lg font-black text-[#0F1740] mb-1">¿Necesitas asesoría altamente especializada?</h3>
-                <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-                  ¿Tienes riesgos complejos o condiciones no estándar? Realicemos una simulación interactiva completa de tus necesidades específicas para guiarte de forma personalizada.
+                <p className="text-sm text-slate-600 max-w-xl leading-relaxed">
+                  ¿Tienes riesgos complejos o condiciones no estándar? Cuéntanos tu caso y un asesor revisará tus necesidades específicas para guiarte de forma personalizada.
                 </p>
               </div>
             </div>
             <button 
               onClick={handleScrollToContact}
-              className="px-6 py-4 rounded-full bg-brand-blue hover:bg-blue-800 text-white text-xs font-extrabold transition-all shadow-md shadow-blue-200 cursor-pointer shrink-0"
+              className="px-6 py-4 rounded-full bg-brand-blue hover:bg-blue-800 text-white text-sm font-extrabold transition-all shadow-md shadow-blue-200 cursor-pointer shrink-0"
             >
-              Comenzar Asistente de Seguros
+              Hablar con un asesor
             </button>
           </motion.div>
 
@@ -701,6 +722,7 @@ export default function App() {
       </section>
 
       {/* 5. "Cotiza" Section with Dynamic Premium Calculator */}
+      {SHOW_QUOTER && (
       <section className="py-14 md:py-16 px-8 md:px-16 bg-slate-50/70 relative overflow-hidden" id="cotizar">
         {/* Elegante Divisor Curvo Superior */}
         <div className="absolute top-0 left-0 w-full overflow-hidden leading-[0] select-none pointer-events-none transform rotate-180 z-20">
@@ -743,6 +765,7 @@ export default function App() {
 
         </div>
       </section>
+      )}
 
       {/* 6. "Proceso" section containing Steps and Modal Details drawer */}
       <DeferredContent id="proceso" fallbackClassName="min-h-[32rem]">
@@ -756,7 +779,7 @@ export default function App() {
 
       {/* 9. Branded Footer */}
       <footer className="bg-brand-blue py-12 px-8 md:px-16 text-white border-t border-[#1b25cd]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-start">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-4 lg:gap-16 items-start">
           
           {/* Col 1: Logo & Tagline (takes 5 cols) */}
           <div className="md:col-span-5 flex flex-col items-center md:items-start select-none">
@@ -766,46 +789,34 @@ export default function App() {
               className="h-16 md:h-22 w-auto object-contain brightness-0 invert transition-transform hover:scale-[1.01]" 
               referrerPolicy="no-referrer" 
             />
-            <p className="mt-4 text-sm text-blue-200/80 font-medium max-w-sm text-center md:text-left leading-relaxed">
+            <p className="mt-4 text-sm text-blue-100 font-medium max-w-sm text-center md:text-left leading-relaxed">
               Soluciones integrales de seguros para blindar cada pilar de tu mediana empresa en Colombia. Protectores de tu tranquilidad y continuidad operacional.
             </p>
           </div>
 
           {/* Col 2: Enlaces Rápidos (takes 3 cols) */}
           <div className="md:col-span-3 flex flex-col items-center md:items-start">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-200/60 mb-4 select-none">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-200 mb-3 select-none">
               Navegación
             </span>
-            <ul className="space-y-3 text-sm text-blue-100 font-semibold text-center md:text-left">
-              <li>
-                <button onClick={() => {
-                  const el = document.getElementById("cotizar");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }} className="hover:text-white transition-colors cursor-pointer">
+            <ul className="text-sm text-blue-100 font-semibold text-center md:text-left">
+              {SHOW_QUOTER && <li>
+                <button type="button" onClick={() => scrollToSection("cotizar")} className="py-2.5 text-left hover:text-white transition-colors cursor-pointer">
                   Cotiza Tu Seguro
                 </button>
-              </li>
+              </li>}
               <li>
-                <button onClick={() => {
-                  const el = document.getElementById("nuestros-servicios");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }} className="hover:text-white transition-colors cursor-pointer">
+                <button type="button" onClick={() => scrollToSection("nuestros-servicios")} className="py-2.5 text-left hover:text-white transition-colors cursor-pointer">
                   Servicios y Coberturas
                 </button>
               </li>
               <li>
-                <button onClick={() => {
-                  const el = document.getElementById("proceso");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }} className="hover:text-white transition-colors cursor-pointer">
+                <button type="button" onClick={() => scrollToSection("proceso")} className="py-2.5 text-left hover:text-white transition-colors cursor-pointer">
                   Nuestro Proceso
                 </button>
               </li>
               <li>
-                <button onClick={() => {
-                  const el = document.getElementById("nosotros");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }} className="hover:text-white transition-colors cursor-pointer">
+                <button type="button" onClick={() => scrollToSection("nosotros")} className="py-2.5 text-left hover:text-white transition-colors cursor-pointer">
                   Conócenos
                 </button>
               </li>
@@ -814,48 +825,62 @@ export default function App() {
 
           {/* Col 3: Socials / Location info (takes 4 cols) */}
           <div className="md:col-span-4 flex flex-col items-center md:items-start w-full">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-200/60 mb-4 select-none">
-              Contacto y Redes
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-200 mb-3 select-none">
+              {FOOTER_SOCIALS.length > 0 ? "Contacto y Redes" : "Contacto"}
             </span>
-            <div className="flex space-x-4 mb-6">
+            {FOOTER_SOCIALS.length > 0 && (
+              <div className="flex space-x-4 mb-4">
+                {FOOTER_SOCIALS.map(({ label, icon: Icon, url }) => (
+                  <a
+                    key={label}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-11 h-11 rounded-full border border-white/20 hover:border-white hover:bg-white/10 text-white flex items-center justify-center transition-all duration-300"
+                    aria-label={label}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </a>
+                ))}
+              </div>
+            )}
+            <div className="max-w-full text-sm text-blue-100 font-semibold text-center md:text-left">
               <a
-                href="#"
-                className="w-10 h-10 rounded-full border border-white/20 hover:border-white hover:bg-white/10 text-white flex items-center justify-center transition-all duration-300"
-                aria-label="Instagram"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY.address)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block py-2.5 hover:text-white transition-colors"
               >
-                <Instagram className="w-5 h-5" />
+                {COMPANY.address}
               </a>
-              <a
-                href="#"
-                className="w-10 h-10 rounded-full border border-white/20 hover:border-white hover:bg-white/10 text-white flex items-center justify-center transition-all duration-300"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-5 h-5" />
+              <a href={`mailto:${COMPANY.email}`} className="block py-2.5 break-words hover:text-white transition-colors">
+                {COMPANY.email}
               </a>
-              <a
-                href="#"
-                className="w-10 h-10 rounded-full border border-white/20 hover:border-white hover:bg-white/10 text-white flex items-center justify-center transition-all duration-300"
-                aria-label="Facebook"
-              >
-                <Facebook className="w-5 h-5" />
-              </a>
-            </div>
-            <div className="text-xs text-blue-100 font-semibold space-y-1.5 text-center md:text-left">
-              <p>📍 AK 15 #88-66, piso 2, Bogotá, Col</p>
-              <p>📧 santiago@conseguros.com.co</p>
+              <p className="py-2.5">{BUSINESS_HOURS}</p>
             </div>
           </div>
 
         </div>
         
-        <div className="max-w-7xl mx-auto border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-blue-200/70 font-semibold space-y-2 sm:space-y-0">
+        <div className="max-w-7xl mx-auto border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-x-8 gap-y-2 text-xs text-blue-100 font-semibold text-center sm:text-left">
           <div>
-            &copy; {new Date().getFullYear()} Conseguros S.A.S. Todos los derechos reservados. Supervigilado por la Superintendencia Financiera de Colombia.
+            &copy; {new Date().getFullYear()} Conseguros S.A.S. Todos los derechos reservados.
           </div>
-          <div className="flex space-x-4">
-            <a href="#" className="hover:text-white transition-colors">Términos del Servicio</a>
-            <span>•</span>
-            <a href="#" className="hover:text-white transition-colors">Tratamiento de Datos</a>
+          <div className="shrink-0 flex flex-wrap justify-center gap-x-5">
+            {LEGAL_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                  e.preventDefault();
+                  openPanel(link.id);
+                }}
+                className="py-3 underline underline-offset-4 decoration-blue-200/50 hover:text-white transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
           </div>
         </div>
       </footer>
@@ -881,7 +906,7 @@ export default function App() {
           <Suspense fallback={null}>
             <SiniestroModal
               isOpen={isSiniestroOpen}
-              onClose={() => setIsSiniestroOpen(false)}
+              onClose={closePanel}
             />
           </Suspense>
         )}
@@ -893,7 +918,7 @@ export default function App() {
           <Suspense fallback={null}>
             <ServiceDetailsModal
               isOpen={!!selectedService}
-              onClose={() => setSelectedService(null)}
+              onClose={closePanel}
               service={selectedService}
               onSaveConsultation={handleSaveRequest}
             />
@@ -901,6 +926,16 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* 14. Terms and personal data policy */}
+      <AnimatePresence>
+        {legalDocument && (
+          <Suspense fallback={null}>
+            <LegalModal documentId={legalDocument} onClose={closePanel} />
+          </Suspense>
+        )}
+      </AnimatePresence>
+
     </div>
+    </MotionConfig>
   );
 }

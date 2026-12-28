@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Car, Building2, HeartPulse, ShieldCheck, ArrowRight, ArrowUpRight, MessageCircle, Check } from "lucide-react";
-import { buildWhatsAppUrl, TRAJECTORY_STATS } from "../constants";
+import { buildWhatsAppUrl, SHOW_QUOTER, TRAJECTORY_STATS } from "../constants";
 
 interface HeroSlideWelcomeProps {
   onSelectSlide: (index: number) => void;
@@ -56,7 +56,7 @@ const fadeUp = (delay: number) => ({
   transition: { duration: 0.6, delay, ease: [0.25, 1, 0.5, 1] as const },
 });
 
-export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProps) {
+export default function HeroSlideWelcome({ onSelectSlide, onScrollToContact }: HeroSlideWelcomeProps) {
   const [highlightCards, setHighlightCards] = useState(false);
 
   const handleCotizar = () => {
@@ -71,7 +71,9 @@ export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProp
       <div className="absolute -top-40 -left-32 w-[36rem] h-[36rem] rounded-full bg-brand-blue/[0.07] blur-3xl pointer-events-none" />
       <div className="absolute top-20 -right-40 w-[30rem] h-[30rem] rounded-full bg-[#FF8D36]/[0.08] blur-3xl pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-[100px] md:pt-[112px] pb-14 md:pb-16">
+      <div className={`relative max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-[100px] md:pt-[112px] pb-14 md:pb-16 ${
+        SHOW_QUOTER ? "" : "lg:min-h-[clamp(640px,100svh,860px)] lg:flex lg:flex-col lg:justify-center"
+      }`}>
         <div className="flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-12">
           {/* Message */}
           <div className="w-full lg:w-[58%] text-left">
@@ -83,8 +85,8 @@ export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProp
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-blue/50" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-blue" />
               </span>
-              <span className="text-[11px] md:text-xs font-extrabold text-slate-600 tracking-wide">
-                Corredores de seguros en Colombia
+              <span className="text-xs font-extrabold text-slate-600 tracking-wide">
+                Asesores en seguros en Colombia
               </span>
             </motion.div>
 
@@ -101,22 +103,22 @@ export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProp
               {...fadeUp(0.16)}
               className="mt-5 text-base md:text-lg xl:text-xl text-slate-600 font-medium leading-relaxed max-w-xl"
             >
-              Comparamos por ti entre más de 13 aseguradoras de Colombia y te acompañamos en cada paso, desde la cotización hasta el siniestro.
+              Comparamos por ti entre más de 13 aseguradoras de Colombia y te acompañamos en cada paso, desde la elección de tu póliza hasta el siniestro.
             </motion.p>
 
             <motion.div {...fadeUp(0.24)} className="mt-7 flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
-                onClick={handleCotizar}
-                className="group inline-flex items-center justify-center gap-2.5 pl-6 pr-2 py-2 rounded-full bg-[#FF8D36] hover:bg-[#f07f26] text-white font-extrabold text-sm md:text-[15px] shadow-xl shadow-orange-500/25 transition-all active:scale-[0.98] cursor-pointer"
+                onClick={SHOW_QUOTER ? handleCotizar : onScrollToContact}
+                className="group inline-flex items-center justify-center gap-2.5 pl-6 pr-2 py-2 rounded-full bg-[#FF8D36] hover:bg-[#f07f26] text-[#0F1740] font-extrabold text-sm md:text-[15px] shadow-xl shadow-orange-500/25 transition-all active:scale-[0.98] cursor-pointer"
               >
-                Cotizar ahora
-                <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                {SHOW_QUOTER ? "Cotizar ahora" : "Habla con un asesor"}
+                <span className="w-9 h-9 rounded-full bg-white/35 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
                   <ArrowRight className="w-4 h-4" />
                 </span>
               </button>
               <a
-                href={buildWhatsAppUrl("Hola Conseguros, quiero cotizar un seguro")}
+                href={buildWhatsAppUrl(SHOW_QUOTER ? "Hola Conseguros, quiero cotizar un seguro" : "Hola Conseguros, quiero asesoría para elegir un seguro")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[#0F1740] font-extrabold text-sm md:text-[15px] transition-all"
@@ -134,10 +136,10 @@ export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProp
               {TRAJECTORY_STATS.map((stat, i) => (
                 <div key={stat.label} className={i === 0 ? "pr-3" : "px-3 md:px-5"}>
                   <dt className="sr-only">{stat.label}</dt>
-                  <dd className={`text-2xl md:text-3xl xl:text-4xl font-black leading-none ${i === 2 ? "text-[#FF8D36]" : "text-brand-blue"}`}>
+                  <dd className="text-2xl md:text-3xl xl:text-4xl font-black leading-none text-brand-blue">
                     +{stat.value.toLocaleString("es-CO")}
                   </dd>
-                  <dd aria-hidden="true" className="mt-1.5 text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500 leading-tight">
+                  <dd aria-hidden="true" className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.04em] sm:tracking-[0.1em] text-slate-600 leading-tight">
                     {stat.label}
                   </dd>
                 </div>
@@ -152,7 +154,7 @@ export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProp
             transition={{ duration: 0.8, delay: 0.15, ease: [0.25, 1, 0.5, 1] }}
             className="hidden lg:flex w-[42%] justify-center"
           >
-            <div className="relative w-full max-w-[24rem] aspect-square">
+            <div className={`relative w-full aspect-square ${SHOW_QUOTER ? "max-w-[24rem]" : "max-w-[24rem] xl:max-w-[29rem]"}`}>
               <div className="absolute inset-6 rounded-full bg-gradient-to-br from-brand-blue/10 via-white to-[#FF8D36]/10 border border-white shadow-[0_40px_80px_-40px_rgba(18,28,207,0.35)]" />
               <div className="absolute inset-16 rounded-full border border-dashed border-brand-blue/15" />
               <img
@@ -186,7 +188,8 @@ export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProp
           </motion.div>
         </div>
 
-        {/* Insurance lines */}
+        {/* Insurance lines: entry point to the quote slides */}
+        {SHOW_QUOTER && (
         <div id="hero-seguros" className="mt-10 md:mt-11 scroll-mt-28">
           <motion.p
             {...fadeUp(0.4)}
@@ -242,6 +245,7 @@ export default function HeroSlideWelcome({ onSelectSlide }: HeroSlideWelcomeProp
             })}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

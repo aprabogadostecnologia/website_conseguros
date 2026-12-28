@@ -127,7 +127,7 @@ export function SlideForm({ title, onSubmit, warning, submitLabel, children }: S
 
       <button
         type="submit"
-        className="group w-full flex items-center justify-center gap-2.5 bg-[#FF8D36] hover:bg-[#f07f26] text-white py-3.5 rounded-full text-sm md:text-[15px] font-extrabold shadow-xl shadow-orange-500/25 transition-all active:scale-[0.99] cursor-pointer"
+        className="group w-full flex items-center justify-center gap-2.5 bg-[#FF8D36] hover:bg-[#f07f26] text-[#0F1740] py-3.5 rounded-full text-sm md:text-[15px] font-extrabold shadow-xl shadow-orange-500/25 transition-all active:scale-[0.99] cursor-pointer"
       >
         <MessageCircle className="w-4.5 h-4.5" />
         {submitLabel}

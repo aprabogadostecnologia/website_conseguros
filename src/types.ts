@@ -1,3 +1,5 @@
+import type { ElementType } from "react";
+
 export interface ConsultationRequest {
   id: string;
   email: string;
@@ -26,7 +28,7 @@ export interface AdvisoryStep {
   title: string;
   description: string;
   details: string[];
-  icon: string;
+  icon: ElementType;
   badgeBg: string;
   textCol: string;
   accentColor: string;

@@ -1,8 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, ArrowRight, ShieldAlert, MessageCircle } from "lucide-react";
 import { ConsultationRequest } from "../types";
-import { buildWhatsAppUrl } from "../constants";
+import { buildWhatsAppUrl, SHOW_QUOTER } from "../constants";
+import { HEADER_OFFSET, scrollToContact, scrollToSection } from "../scroll";
+import { setSectionHash } from "../hashPanel";
+import { useDialog } from "../useDialog";
 
 interface NavbarProps {
   onOpenWizard: () => void;
@@ -10,17 +13,14 @@ interface NavbarProps {
   onOpenSiniestro: () => void;
 }
 
-// Ordered as they appear on the page. "inicio" is the hero, where the quote forms live.
+// Ordered as they appear on the page. "inicio" is the hero, which holds the quote forms when the quoter is on.
 const NAV_LINKS = [
-  { id: "inicio", label: "Cotiza" },
+  { id: "inicio", label: SHOW_QUOTER ? "Cotiza" : "Inicio" },
   { id: "nosotros", label: "Nosotros" },
   { id: "nuestros-servicios", label: "Servicios" },
   { id: "proceso", label: "Proceso" },
   { id: "contacto", label: "Contacto" },
 ];
-
-// Height reserved for the floating header when scrolling to a section.
-const HEADER_OFFSET = 88;
 
 export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -57,46 +57,18 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
     };
   }, []);
 
-  // Lock page scroll and allow Escape while the mobile drawer is open
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [mobileMenuOpen]);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useDialog(drawerRef, () => setMobileMenuOpen(false), mobileMenuOpen);
 
   const handleScroll = (id: string) => {
     setMobileMenuOpen(false);
     if (id === "inicio") {
+      setSectionHash("");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    const element = document.getElementById(id);
-    if (!element) return;
-
-    // Sections above the target load lazily and grow while we scroll, so keep
-    // re-aiming at the target for a short while if its position shifts.
-    const targetTop = () => element.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-    let lastTarget = targetTop();
-    window.scrollTo({ top: lastTarget, behavior: "smooth" });
-
-    const startedAt = performance.now();
-    const follow = () => {
-      const next = targetTop();
-      if (Math.abs(next - lastTarget) > 2) {
-        lastTarget = next;
-        window.scrollTo({ top: next, behavior: "smooth" });
-      }
-      if (performance.now() - startedAt < 2000) requestAnimationFrame(follow);
-    };
-    requestAnimationFrame(follow);
+    if (id === "contacto") scrollToContact();
+    else scrollToSection(id);
   };
 
   return (
@@ -134,7 +106,7 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
                   type="button"
                   onClick={() => handleScroll(link.id)}
                   aria-current={isActive ? "true" : undefined}
-                  className={`relative px-4 py-2 rounded-full text-[14px] font-bold transition-colors cursor-pointer ${
+                  className={`relative px-2.5 xl:px-4 py-2 rounded-full text-[13px] xl:text-[14px] font-bold transition-colors cursor-pointer ${
                     isActive ? "text-brand-blue" : "text-slate-600 hover:text-[#0F1740] hover:bg-slate-100/70"
                   }`}
                 >
@@ -156,7 +128,7 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
             <button
               type="button"
               onClick={onOpenSiniestro}
-              className="group flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full text-[12px] font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 transition-all cursor-pointer"
+              className="group flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full text-[12px] font-extrabold text-rose-700 bg-rose-50 hover:bg-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 transition-all cursor-pointer"
             >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75 group-hover:bg-white" />
@@ -168,10 +140,10 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
             <button
               type="button"
               onClick={onOpenWizard}
-              className="group flex items-center gap-2 pl-5 pr-1.5 py-1.5 rounded-full bg-brand-blue hover:bg-[#0d15a8] text-white text-[13px] font-extrabold shadow-lg shadow-brand-blue/25 transition-all active:scale-[0.98] cursor-pointer"
+              className="group flex items-center gap-2 px-4 py-2.5 xl:pl-5 xl:pr-1.5 xl:py-1.5 rounded-full bg-brand-blue hover:bg-[#0d15a8] text-white text-[13px] font-extrabold shadow-lg shadow-brand-blue/25 transition-all active:scale-[0.98] cursor-pointer"
             >
-              <span>Agenda tu asesoría</span>
-              <span className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+              <span>Habla con un asesor</span>
+              <span className="w-8 h-8 rounded-full bg-white/15 hidden xl:flex items-center justify-center transition-transform group-hover:translate-x-0.5">
                 <ArrowRight className="w-4 h-4" />
               </span>
             </button>
@@ -182,16 +154,16 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
             <button
               type="button"
               onClick={onOpenSiniestro}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-[0_3px_12px_rgba(244,63,94,0.3)] active:scale-[0.95] transition-all animate-attention cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 min-h-11 rounded-full bg-gradient-to-r from-rose-600 to-red-700 text-white shadow-[0_3px_12px_rgba(244,63,94,0.3)] active:scale-[0.95] transition-all animate-attention cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[10px] font-black uppercase tracking-wider">Urgencia</span>
+              <span className="text-xs font-black uppercase tracking-wide">Urgencia</span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100/80 hover:bg-slate-200/80 text-[#0F1740] transition-colors cursor-pointer"
+              className="w-11 h-11 rounded-full flex items-center justify-center bg-slate-100/80 hover:bg-slate-200/80 text-[#0F1740] transition-colors cursor-pointer"
               aria-label="Abrir menú"
               aria-expanded={mobileMenuOpen}
             >
@@ -218,7 +190,9 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "tween", ease: [0.25, 1, 0.5, 1], duration: 0.35 }}
-              className="relative w-[85%] max-w-sm bg-white h-full flex flex-col shadow-2xl rounded-l-[2rem]"
+              ref={drawerRef}
+              tabIndex={-1}
+              className="relative w-[85%] max-w-sm outline-none bg-white h-full flex flex-col shadow-2xl rounded-l-[2rem]"
             >
               <div className="flex items-center justify-between px-6 pt-6 pb-5 border-b border-slate-100">
                 <img
@@ -230,7 +204,7 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
+                  className="w-11 h-11 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
                   aria-label="Cerrar menú"
                 >
                   <X className="w-5 h-5" />
@@ -268,7 +242,7 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
                   }}
                   className="w-full flex items-center justify-center gap-2 bg-brand-blue hover:bg-[#0d15a8] text-white py-3.5 rounded-full font-extrabold text-sm shadow-lg shadow-brand-blue/25 transition-all cursor-pointer"
                 >
-                  Agenda tu asesoría
+                  Habla con un asesor
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <a
@@ -286,7 +260,7 @@ export default function Navbar({ onOpenWizard, onOpenSiniestro }: NavbarProps) {
                     setMobileMenuOpen(false);
                     onOpenSiniestro();
                   }}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-full font-bold text-sm text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-full font-bold text-sm text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                 >
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />

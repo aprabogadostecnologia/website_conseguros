@@ -1309,7 +1309,7 @@ export default function EstimatorCalculator({ onSaveConsultation }: EstimatorCal
                   </div>
 
                   {/* Section: Requisitos Requeridos */}
-                  <div className="bg-white rounded-2xl p-4.5 border border-slate-200/60 shadow-3xs space-y-2">
+                  <div className="bg-white rounded-2xl p-4.5 border border-slate-200/60 shadow-2xs space-y-2">
                     <h5 className="text-xs font-extrabold text-[#0F1740] uppercase tracking-wider flex items-center">
                       <FileText className="w-3.5 h-3.5 text-slate-500 mr-1.5 shrink-0" />
                       Documentos requeridos más adelante
